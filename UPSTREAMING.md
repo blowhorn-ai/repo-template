@@ -55,7 +55,7 @@ The `upstream/` directory contains 31 shared template files corresponding to the
 | | `.github/ISSUE_TEMPLATE/ci.md` | Identical fields. |
 | | `.github/ISSUE_TEMPLATE/config.yml` | Contact links (`support@blowhorn.ai`, `security@blowhorn.ai`, Blowhorn discussions URL vs `example.com` and `<ORGANIZATION>/<REPO>`). |
 | **Workflows** | `.github/workflows/ci.yml` | Blowhorn banner and template guidance comments vs generic Repository Template banner (identical verification job). |
-| | `.github/workflows/codeql-analysis.yml`| Identical optional CodeQL starter workflow (`javascript-typescript` matrix). |
+| | `.github/workflows/codeql-analysis.yml`| Language matrix (`python` for repo-template validation scripts vs `javascript-typescript` starter). |
 | | `.github/workflows/slack.yml` | Identical Slack notification workflow (`issues` opened/labeled, `watch` started, `SLACK_BOT_TOKEN` skip check). |
 | | `.github/workflows/labeler.yml` | Identical `actions/labeler@v5` configuration. |
 | | `.github/workflows/label-commenter.yml`| Identical `peaceiris/actions-label-commenter@v1.10.0` setup (`issues: labeled`). |
@@ -105,10 +105,10 @@ Runs static checks across root and `upstream/`:
 - Issue template, `config.yml` (`blank_issues_enabled: false`), agent skill YAML frontmatter checks, and `.github/labels.yml` parity against `upstream/.github/labels.yml`.
 - Shell script executable permissions and `bash -n` syntax checks.
 - Internal relative Markdown link resolution checks across all Markdown files (including `.github/`).
-- Byte-for-byte content parity verification across the 19 unbranded shared files (`IDENTICAL_SHARED_FILES`).
+- Byte-for-byte content parity verification across the 18 unbranded shared files (`IDENTICAL_SHARED_FILES`).
 - Execution of `bash scripts/sync-upstream.sh --check`.
 
-It does **not** perform full GitHub Actions runtime validation or byte-for-byte parity on the 12 organization-specific shared files.
+It does **not** perform full GitHub Actions runtime validation or byte-for-byte parity on the 13 tailored/organization-specific shared files.
 
 ### Maintenance Protocol
 1. **Update Shared Template Files at Root**: When changing shared workflows, issue templates, labels, or skills, update the root file first.

@@ -40,7 +40,6 @@ IDENTICAL_SHARED_FILES = [
     ".github/ISSUE_TEMPLATE/documentation.md",
     ".github/ISSUE_TEMPLATE/feature_request.md",
     ".github/ISSUE_TEMPLATE/ci.md",
-    ".github/workflows/codeql-analysis.yml",
     ".github/workflows/label-commenter.yml",
     ".github/workflows/labeler.yml",
     ".github/workflows/release-drafter.yml",

@@ -20,9 +20,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Repositories adopting this template should adjust this list to match
-        # their codebase: 'c-cpp', 'csharp', 'go', 'java-kotlin', 'javascript-typescript', 'python', 'ruby', 'swift'
-        language: ["javascript-typescript"]
+        # Configured as 'python' for this template repository's validation scripts and tests.
+        # Repositories adopting this template should adjust this list to match their codebase:
+        # 'c-cpp', 'csharp', 'go', 'java-kotlin', 'javascript-typescript', 'python', 'ruby', 'swift'
+        language: ["python"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,3 +40,4 @@ jobs:
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:${{ matrix.language }}"
+          upload: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'never' || 'always' }}
