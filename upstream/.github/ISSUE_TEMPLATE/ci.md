@@ -21,6 +21,3 @@ assignees: []
 
 ## Security & Permission Implications
 <!-- Does this change modify workflow permissions, add secrets, or invoke third-party actions? -->
-
----
-*Please review [docs/workflow-policy.md](docs/workflow-policy.md) before submitting workflow changes.*

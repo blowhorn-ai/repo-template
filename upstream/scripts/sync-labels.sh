@@ -6,8 +6,8 @@ set -euo pipefail
 # Supports --dry-run to validate and preview changes without applying them.
 
 DRY_RUN=false
-for arg in "$@"; do
-  case "$arg" in
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --dry-run)
       DRY_RUN=true
       shift
@@ -16,6 +16,10 @@ for arg in "$@"; do
       echo "Usage: bash scripts/sync-labels.sh [--dry-run]"
       echo "Synchronizes labels from .github/labels.yml to the target GitHub repository."
       exit 0
+      ;;
+    *)
+      echo "Error: Unknown option '$1'. Usage: bash scripts/sync-labels.sh [--dry-run]" >&2
+      exit 2
       ;;
   esac
 done
@@ -50,31 +54,32 @@ if [[ "${DRY_RUN}" == "true" ]]; then
   echo "[DRY RUN] Previewing label synchronization:"
 fi
 
-python3 -c "
+python3 - "${LABELS_FILE}" <<'PY' | while IFS=$'\t' read -r name color desc; do
 import sys
 try:
     import yaml
 except ImportError:
-    sys.exit('Error: PyYAML is required. Install with: pip install pyyaml')
+    sys.exit("Error: PyYAML is required. Install with: pip install pyyaml")
 
-with open('${LABELS_FILE}', 'r', encoding='utf-8') as f:
+labels_file = sys.argv[1]
+with open(labels_file, "r", encoding="utf-8") as f:
     try:
         data = yaml.safe_load(f)
     except Exception as e:
-        sys.exit(f'Error parsing ${LABELS_FILE}: {e}')
+        sys.exit(f"Error parsing {labels_file}: {e}")
 
 if not isinstance(data, list):
-    sys.exit('Error: Expected ${LABELS_FILE} to contain a list of label definitions')
+    sys.exit(f"Error: Expected {labels_file} to contain a list of label definitions")
 
 for item in data:
     if not isinstance(item, dict):
         continue
-    name = str(item.get('name', '')).strip()
-    color = str(item.get('color', '')).strip().lstrip('#')
-    desc = str(item.get('description', '')).strip()
+    name = str(item.get("name", "")).strip()
+    color = str(item.get("color", "")).strip().lstrip("#")
+    desc = str(item.get("description", "")).strip()
     if name:
-        print(f'{name}\t{color}\t{desc}')
-" | while IFS=$'\t' read -r name color desc; do
+        print(f"{name}\t{color}\t{desc}")
+PY
   if [[ "${DRY_RUN}" == "true" ]]; then
     echo "  [PLAN] Create/Update label: '${name}' (color: #${color}, description: '${desc}')"
   else

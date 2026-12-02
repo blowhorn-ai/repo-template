@@ -2,24 +2,27 @@
 set -euo pipefail
 
 # scripts/sync-upstream.sh
-# Validates structural parity and detects organizational leaks between
-# the Blowhorn AI template baseline and the organization-neutral upstream/ version.
+# Checks that expected shared template files exist at root and under upstream/,
+# and scans upstream/ for unintended Blowhorn identifiers.
+# Does not synchronize files or compare file contents between root and upstream/.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 UPSTREAM_DIR="${REPO_ROOT}/upstream"
 
-MODE="check"
-for arg in "$@"; do
-  case "$arg" in
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --check)
-      MODE="check"
       shift
       ;;
     -h|--help)
       echo "Usage: bash scripts/sync-upstream.sh [--check]"
-      echo "Validates that upstream/ remains structurally synchronized and neutral."
+      echo "Checks expected shared files under upstream/ and scans for Blowhorn identifiers."
       exit 0
+      ;;
+    *)
+      echo "Error: Unknown option '$1'. Only --check is supported." >&2
+      exit 2
       ;;
   esac
 done
@@ -30,13 +33,13 @@ if [[ ! -d "${UPSTREAM_DIR}" ]]; then
 fi
 
 echo "================================================================="
-echo "Upstream Synchronization Verification"
+echo "Upstream Template Verification"
 echo "================================================================="
-echo "Comparing Blowhorn baseline against upstream/..."
+echo "Checking expected shared files and Blowhorn identifiers in upstream/..."
 
 FAILURES=0
 
-# List of expected upstream files corresponding to repository template files
+# Expected shared template files (31 files mirrored between root and upstream/)
 EXPECTED_FILES=(
   "README.md"
   "CONTRIBUTING.md"
@@ -52,7 +55,6 @@ EXPECTED_FILES=(
   ".github/labeler.yml"
   ".github/label-commenter-config.yml"
   ".github/release-drafter.yml"
-  ".github/stale.yml"
   ".github/PULL_REQUEST_TEMPLATE.md"
   ".github/ISSUE_TEMPLATE/bug_report.md"
   ".github/ISSUE_TEMPLATE/feature_request.md"
@@ -72,36 +74,34 @@ EXPECTED_FILES=(
   ".agents/skills/testing/SKILL.md"
 )
 
-echo "1. Checking presence of all corresponding upstream files..."
+echo "1. Checking presence of expected shared template files..."
 for file in "${EXPECTED_FILES[@]}"; do
-  if [[ ! -f "${UPSTREAM_DIR}/${file}" ]]; then
+  if [[ ! -f "${REPO_ROOT}/${file}" ]]; then
+    echo "  [FAIL] Missing at repository root: ${file}"
+    FAILURES=$((FAILURES + 1))
+  elif [[ ! -f "${UPSTREAM_DIR}/${file}" ]]; then
     echo "  [FAIL] Missing in upstream: ${file}"
     FAILURES=$((FAILURES + 1))
   else
-    echo "  [OK] Found upstream/${file}"
+    echo "  [OK] Found ${file} and upstream/${file}"
   fi
 done
 
 echo ""
-echo "2. Checking for unintended Blowhorn organization leaks in upstream/..."
-LEAK_PATTERNS=("blowhorn-ai" "blowhorn.ai" "@blowhorn.ai")
-
-for pattern in "${LEAK_PATTERNS[@]}"; do
-  # Search within upstream files, ignoring git metadata
-  LEAK_MATCHES=$(grep -rn "${pattern}" "${UPSTREAM_DIR}" 2>/dev/null || true)
-  if [[ -n "${LEAK_MATCHES}" ]]; then
-    echo "  [FAIL] Detected leaked organization pattern '${pattern}' in upstream files:"
-    echo "${LEAK_MATCHES}"
-    FAILURES=$((FAILURES + 1))
-  else
-    echo "  [OK] No occurrences of '${pattern}' in upstream/"
-  fi
-done
+echo "2. Checking for Blowhorn identifiers in upstream/ (case-insensitive)..."
+LEAK_MATCHES=$(grep -rni "blowhorn" "${UPSTREAM_DIR}" 2>/dev/null || true)
+if [[ -n "${LEAK_MATCHES}" ]]; then
+  echo "  [FAIL] Detected Blowhorn identifier(s) in upstream files:"
+  echo "${LEAK_MATCHES}"
+  FAILURES=$((FAILURES + 1))
+else
+  echo "  [OK] No occurrences of 'blowhorn' found in upstream/"
+fi
 
 echo ""
 echo "================================================================="
 if [[ ${FAILURES} -eq 0 ]]; then
-  echo "All upstream synchronization checks passed successfully!"
+  echo "All upstream file-presence and identifier checks passed!"
   exit 0
 else
   echo "Upstream verification failed with ${FAILURES} error(s)." >&2

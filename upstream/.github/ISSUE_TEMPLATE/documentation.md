@@ -17,6 +17,3 @@ assignees: []
 
 ## Additional Context
 <!-- Any additional background or references. -->
-
----
-*See our [Contributing Guide](CONTRIBUTING.md) for documentation guidelines.*

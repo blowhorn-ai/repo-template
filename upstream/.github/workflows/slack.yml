@@ -33,17 +33,19 @@ jobs:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL: ${{ vars.SLACK_CHANNEL || 'general' }}
           EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          LABEL_NAME: ${{ github.event.label.name }}
           ACTOR: ${{ github.actor }}
           REPO: ${{ github.repository }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_URL: ${{ github.event.issue.html_url }}
         run: |
-          if [ "${EVENT_NAME}" = "issues" ]; then
+          if [ "${EVENT_NAME}" = "issues" ] && [ "${ACTION}" = "labeled" ]; then
+            MESSAGE="🏷️ *Issue Labeled (${LABEL_NAME}) in ${REPO}*\n>*${ISSUE_TITLE}*\n>Labeled by @${ACTOR} • <${ISSUE_URL}|View Issue>"
+          elif [ "${EVENT_NAME}" = "issues" ]; then
             MESSAGE="📝 *New Issue in ${REPO}*\n>*${ISSUE_TITLE}*\n>Opened by @${ACTOR} • <${ISSUE_URL}|View Issue>"
-          elif [ "${EVENT_NAME}" = "watch" ]; then
-            MESSAGE="⭐ *New Star on ${REPO}*\n>Starred by @${ACTOR}!"
           else
-            MESSAGE="🔔 *Notification from ${REPO}*\n>Event: ${EVENT_NAME} triggered by @${ACTOR}."
+            MESSAGE="⭐ *New Star on ${REPO}*\n>Starred by @${ACTOR}!"
           fi
 
           RESPONSE=$(curl -s -X POST https://slack.com/api/chat.postMessage \

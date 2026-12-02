@@ -19,54 +19,58 @@ Workflows are classified into three distinct categories:
 │ • labeler.yml            │ • multi-platform.yml     │ • Cloud hosting  │
 │ • label-commenter.yml    │ • codeql-analysis.yml    │ • Package pubs   │
 │ • release-drafter.yml    │                          │                  │
-└──────────────────────────┴──────────────────────────┴──────────────────┤
+└──────────────────────────┴──────────────────────────┴──────────────────┘
 ```
 
 ### A. Universal Workflows
 Included in every repository created from this template:
-1. **`ci.yml`**: Baseline build and verification gate. Supports both `main` and `master` primary branch conventions.
-2. **`labeler.yml`**: Applies semantic labels (`area/*`, `component/*`) to pull requests based on changed files.
-3. **`label-commenter.yml`**: Posts welcoming contributor guidance and triage reminders when designated labels are applied.
-4. **`release-drafter.yml`**: Automatically generates categorized release drafts from merged pull requests targeting either `main` or `master`.
+1. **`ci.yml`**: Baseline verification gate triggered on `push` and `pull_request` targeting `main` or `master`, plus `workflow_dispatch`. Projects add language setup, dependency installation, linting, and tests to the `verify` job.
+2. **`labeler.yml`**: Applies `area/*` and `component/*` labels to pull requests via `actions/labeler@v5` using `.github/labeler.yml`; triggered on `pull_request_target` (`opened`, `synchronize`, `reopened`, `ready_for_review`).
+3. **`label-commenter.yml`**: Posts onboarding and triage comments on issues via `peaceiris/actions-label-commenter@v1.10.0` using `.github/label-commenter-config.yml` (configured for `help wanted`, `good first issue`, and `status/in-progress`); triggered on `issues` (`labeled`).
+4. **`release-drafter.yml`**: Categorizes release notes via `release-drafter/release-drafter@v6` and `release-drafter.yml` (inside `.github/`); triggered on `push` (`main`, `master`) and `workflow_dispatch`.
 
 ### B. Optional & Configurable Workflows
 Enabled or configured based on project needs:
-1. **`slack.yml`**: Chat notifications for issue and project events using Slack's Web API (`chat.postMessage`). Safely disabled by default if credentials are absent.
-2. **`multi-platform.yml`**: Manual-dispatch container build for multi-architecture deployment (`linux/amd64`, `linux/arm64`). Defaults to non-publishing (`push: false`) to prevent accidental releases.
-3. **`codeql-analysis.yml`**: Optional automated Static Application Security Testing (SAST) using GitHub CodeQL. Configured with a default language matrix that project owners customize for their language stack.
+1. **`slack.yml`**: Sends distinct Slack notifications via `chat.postMessage` when an issue is opened (`issues: opened`), an issue is labeled (`issues: labeled`), or the repository receives a new star (`watch: started`). Checks for `secrets.SLACK_BOT_TOKEN` first and skips notifications cleanly with a log message if it is unavailable. Target channel is configurable via `vars.SLACK_CHANNEL` (defaults to `general`).
+2. **`multi-platform.yml`**: Manual-dispatch (`workflow_dispatch`) multi-architecture container image build (`linux/amd64`, `linux/arm64` by default) using QEMU and Docker Buildx. Accepts inputs for `registry` (default `ghcr.io`), `image` (default `ghcr.io/<ORGANIZATION>/<PROJECT_NAME>`), `tag` (default `latest`), `platforms`, and `push` (default `false`). Publishing is disabled by default; when `push` is set to `true`, `docker/login-action@v3` authenticates using `github.actor` and `secrets.GITHUB_TOKEN` (no separate registry token is configured).
+3. **`codeql-analysis.yml`**: Generic optional Static Application Security Testing (SAST) starter workflow (`CodeQL Analysis (Optional)`) using GitHub CodeQL (`github/codeql-action/*@v3`). Triggered on `push` and `pull_request` targeting `main` or `master`, weekly `schedule` (`0 6 * * 1`), and `workflow_dispatch`. Uses a `javascript-typescript` starter matrix that adopting repositories can adapt for other supported languages (`c-cpp`, `csharp`, `go`, `java-kotlin`, `javascript-typescript`, `python`, `ruby`, `swift`), and skips SARIF upload on external fork PRs (`upload: never`) where tokens have read-only `security-events`.
 
 ### C. Excluded Domain-Specific Workflows
-Workflows specific to specialized frameworks, custom deployment platforms (e.g. Cloudflare Workers, Helm charts), or specific package publishing registries (e.g. npm trusted publishing) should not be part of the common template baseline. They must be added as project-specific configurations after reviewing secrets and permissions.
+While the generic `.github/workflows/codeql-analysis.yml` starter workflow is included above, workflows specific to specialized frameworks, custom deployment platforms (e.g., Cloudflare Workers, Helm charts), or specific package publishing registries (e.g., npm trusted publishing) are excluded from the common template baseline. Add them as project-specific configurations after reviewing secrets and permissions.
 
 ---
 
-## 2. Configuration & Secrets Management
+## 2. Configuration, Triggers & Secrets Management
 
-| Workflow | Required Secrets | Optional Variables | Permissions Required | Failure Mode if Secret Missing |
+| Workflow | Triggers | Required / Optional Secrets, Variables & Inputs | Permissions Declared | Actual Failure & Skip Behavior |
 | :--- | :--- | :--- | :--- | :--- |
-| `ci.yml` | None | None | `contents: read` | Fails only on real test/build failure |
-| `labeler.yml` | `GITHUB_TOKEN` (auto) | None | `contents: read`, `pull-requests: write` | N/A |
-| `label-commenter.yml` | `GITHUB_TOKEN` (auto) | None | `contents: read`, `issues: write`, `pull-requests: write` | N/A |
-| `release-drafter.yml` | `GITHUB_TOKEN` (auto) | None | `contents: read`, `pull-requests: read` | N/A |
-| `slack.yml` | `SLACK_BOT_TOKEN` | `SLACK_CHANNEL` | `contents: read`, `issues: read` | **Graceful skip** (logs notice, exits 0) |
-| `multi-platform.yml` | `GITHUB_TOKEN` (or registry token) | `REGISTRY` | `contents: read`, `packages: write` | Build proceeds; push aborted unless flag set |
-| `codeql-analysis.yml`| None | None | `contents: read`, `security-events: write` | Fails if codeql cannot analyze language |
+| `ci.yml` | `pull_request` (`main`, `master`), `push` (`main`, `master`), `workflow_dispatch` | None | `contents: read` | Runs baseline verification step; fails only if configured build/test steps fail |
+| `labeler.yml` | `pull_request_target` (`opened`, `synchronize`, `reopened`, `ready_for_review`) | `GITHUB_TOKEN` (auto) | `contents: read`, `pull-requests: write` | Fails if `.github/labeler.yml` is invalid or token lacks write permissions |
+| `label-commenter.yml` | `issues` (`labeled`) | `GITHUB_TOKEN` (auto) | `issues: write`, `contents: read` | Fails if config is invalid or token lacks issue write permissions |
+| `release-drafter.yml` | `push` (`main`, `master`), `workflow_dispatch` | `GITHUB_TOKEN` (auto) | `contents: write`, `pull-requests: read` | Runs `release-drafter/release-drafter@v6` with `.github/release-drafter.yml`; fails on invalid config or insufficient token permissions |
+| `slack.yml` | `issues` (`opened`, `labeled`), `watch` (`started`) | Secret: `SLACK_BOT_TOKEN` (optional); Var: `vars.SLACK_CHANNEL` (defaults to `general`) | `contents: read`, `issues: read` | **Graceful skip**: logs notice and exits 0 if `SLACK_BOT_TOKEN` is unset; logs warning without failing job if Slack API returns an error |
+| `multi-platform.yml` | `workflow_dispatch` | Secret: `GITHUB_TOKEN` (auto, used only when `push: true`); Inputs: `registry`, `image`, `tag`, `platforms`, `push` (`false` default) | `contents: read`, `packages: write` | Skips registry login and publishing when `push: false`; when `push: true`, logs in with `GITHUB_TOKEN` and fails if auth or push is rejected |
+| `codeql-analysis.yml` | `push` (`main`, `master`), `pull_request` (`main`, `master`), `schedule` (`0 6 * * 1`), `workflow_dispatch` | None (uses default token; matrix defaults to `javascript-typescript`) | `contents: read`, `security-events: write` | Skips SARIF upload on external fork PRs (`upload: never`); fails if CodeQL init, autobuild, or analysis fails (no credential-based skip check) |
 
-### Graceful Secret Degradation
-All optional workflows check for credentials prior to execution:
-```bash
-if [ -z "$SLACK_BOT_TOKEN" ]; then
-  echo "SLACK_BOT_TOKEN is not configured; skipping Slack notifications."
-  exit 0
-fi
-```
-Workflows must **never** fail solely because optional secrets are not configured in a fork or test repository.
+### Optional Workflow Credential & Execution Behavior
+Optional workflows differ in how they handle credentials and defaults rather than sharing a single skip mechanism:
+- **`slack.yml`** checks `SLACK_BOT_TOKEN` in a dedicated pre-step (`check_token`) and skips the notification step cleanly when the secret is unset:
+  ```bash
+  if [ -z "$SLACK_BOT_TOKEN" ]; then
+    echo "SLACK_BOT_TOKEN secret is not set; skipping Slack notifications."
+    echo "configured=false" >> "$GITHUB_OUTPUT"
+  else
+    echo "configured=true" >> "$GITHUB_OUTPUT"
+  fi
+  ```
+- **`multi-platform.yml`** gates `docker/login-action@v3` on `if: ${{ inputs.push }}` (with `push` defaulting to `false`) and authenticates using `github.actor` and `secrets.GITHUB_TOKEN`. No separate registry token is supported unless the workflow is customized.
+- **`codeql-analysis.yml`** uses the workflow's default GitHub token with `security-events: write` and does not check for optional secrets before running.
 
 ---
 
 ## 3. Security & Permissions Policy
 
-1. **Principle of Least Privilege**: Each job declares explicit top-level or job-level `permissions:`. Never grant `permissions: write-all`.
-2. **`pull_request_target` Safety**: Only used for workflows needing token write privileges (such as labeling). Workflows triggered by `pull_request_target` must **never** checkout and execute untrusted code from fork branches.
-3. **Third-Party Action Pinning**: Actions must be pinned to major versions or immutable commit SHAs from verified publishers (`actions/*`, `docker/*`, `github/*`, `peaceiris/*`, `release-drafter/*`).
+1. **Principle of Least Privilege**: Each workflow declares explicit top-level `permissions:`. Never grant `permissions: write-all`.
+2. **`pull_request_target` Safety**: Used only where PR write permissions are needed for fork PRs (`labeler.yml`). Workflows triggered by `pull_request_target` must **never** check out and execute untrusted code from fork branches (`labeler.yml` does not run checkout).
+3. **Third-Party Action Pinning**: Actions must be pinned to version tags or immutable commit SHAs from verified publishers (`actions/*`, `docker/*`, `github/*`, `peaceiris/*`, `release-drafter/*`).
 4. **Credential Isolation**: No secrets, auth tokens, Slack webhook URLs, or internal endpoints may ever be committed directly to workflow files.
