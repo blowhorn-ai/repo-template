@@ -31,6 +31,3 @@ assignees: []
 
 ## Additional Context
 <!-- Add any other context about the problem here. -->
-
----
-*Before submitting, please check existing issues to avoid duplicates. See our [Contributing Guide](CONTRIBUTING.md).*

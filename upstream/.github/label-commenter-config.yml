@@ -1,8 +1,8 @@
 # Label Commenter configuration for repository automation
-# Automatically comments on issues and pull requests when specific labels are applied.
+# Automatically comments on issues when specific labels are applied.
 
 comment:
-  footer: "\n\n---\n*Community Automation • [Contributing Guidelines](CONTRIBUTING.md)*"
+  footer: "\n\n---\n*Community Automation • See `CONTRIBUTING.md`*"
 
 labels:
   - name: "help wanted"
@@ -12,7 +12,7 @@ labels:
           👋 **Welcome contributors!** This issue is labeled `help wanted` and is open for contributions.
 
 
-          Please review our [Contributing Guide](CONTRIBUTING.md) to get started. If you plan to work on this, comment below so we can coordinate and avoid duplicate effort!
+          Please review `CONTRIBUTING.md` in this repository to get started. If you plan to work on this, comment below so we can coordinate and avoid duplicate effort!
         action: open
 
   - name: "good first issue"

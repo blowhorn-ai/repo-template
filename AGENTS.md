@@ -11,6 +11,13 @@ This document defines repository conventions, development rules, and verificatio
 
 ## 2. Setup and Verification
 
+When maintaining this template repository itself, run:
+
+- **Static Validation**: `python3 scripts/validate.py`
+- **Upstream Template Checks**: `bash scripts/sync-upstream.sh --check`
+- **Label Sync Preview**: `bash scripts/sync-labels.sh --dry-run`
+- **Validation Unit Tests**: `python3 -m unittest discover -s tests -v`
+
 When adapting this repository for a new project, configure the real commands below:
 
 - **Install Dependencies**: `npm install` / `pip install -r requirements.txt` / `go mod download`

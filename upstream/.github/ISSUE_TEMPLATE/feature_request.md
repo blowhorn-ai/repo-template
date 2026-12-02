@@ -21,6 +21,3 @@ assignees: []
 
 ## Additional Context & Mockups
 <!-- Add any other context, API design sketches, wireframes, or screenshots about the feature request here. -->
-
----
-*Thank you for helping improve this project! See our [Contributing Guide](CONTRIBUTING.md).*

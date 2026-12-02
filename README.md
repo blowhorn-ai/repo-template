@@ -5,20 +5,22 @@ Standard repository baseline for software projects maintained by the [Blowhorn A
 ## Features Included
 
 - **Canonical Issue Labels**: Unified taxonomy of `kind/*`, `area/*`, `component/*`, `status/*`, `language/*`, `framework/*`, and community labels defined in [`.github/labels.yml`](.github/labels.yml).
-- **Automated Label Synchronization**: Helper script [`scripts/sync-labels.sh`](scripts/sync-labels.sh) to apply canonical labels to new repositories.
+- **Label Synchronization**: Helper script [`scripts/sync-labels.sh`](scripts/sync-labels.sh) to apply canonical labels to new repositories.
 - **Structured Issue Templates**: Bug reports, feature requests, documentation improvements, CI/DevOps tasks, and disabled blank issues via [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
 - **Standard Pull Request Template**: Comprehensive checklist and evidence requirements in [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md).
-- **Core GitHub Actions Workflows**:
+- **GitHub Actions Workflows**:
   - Baseline CI verification (supports `main` and `master`): [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
-  - CodeQL security analysis: [`.github/workflows/codeql-analysis.yml`](.github/workflows/codeql-analysis.yml)
   - Pull request labeler: [`.github/workflows/labeler.yml`](.github/workflows/labeler.yml)
-  - Welcoming label commenter: [`.github/workflows/label-commenter.yml`](.github/workflows/label-commenter.yml)
+  - Label commenter: [`.github/workflows/label-commenter.yml`](.github/workflows/label-commenter.yml)
   - Automated release drafter (supports `main` and `master`): [`.github/workflows/release-drafter.yml`](.github/workflows/release-drafter.yml)
-  - Configurable Slack notifications: [`.github/workflows/slack.yml`](.github/workflows/slack.yml)
-  - Generic multi-architecture container build: [`.github/workflows/multi-platform.yml`](.github/workflows/multi-platform.yml)
+  - CodeQL security analysis (optional): [`.github/workflows/codeql-analysis.yml`](.github/workflows/codeql-analysis.yml)
+  - Slack notifications (optional): [`.github/workflows/slack.yml`](.github/workflows/slack.yml)
+  - Multi-architecture container build (optional, manual dispatch): [`.github/workflows/multi-platform.yml`](.github/workflows/multi-platform.yml)
+- **Repository Validation & Tests**: Static checks in [`scripts/validate.py`](scripts/validate.py), upstream checks in [`scripts/sync-upstream.sh`](scripts/sync-upstream.sh), unit tests in [`tests/test_validation.py`](tests/test_validation.py), and CI validation in [`.github/workflows/template-validation.yml`](.github/workflows/template-validation.yml).
+- **Organization-Neutral Upstream Variant**: Generic copy of the template in [`upstream/`](upstream/) with Blowhorn-specific branding, URLs, and emails replaced by placeholders for upstream open-source contributions or adoption outside Blowhorn AI (see [UPSTREAMING.md](UPSTREAMING.md)). Derived Blowhorn repositories can delete `upstream/` after initialization.
 - **Agent Ergonomics & Skills**: Repository guidance in [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), and reusable skills in [`.agents/skills/`](.agents/skills/).
 - **Governance & Policy Documentation**:
-  - [Workflow Policy & Exclusions](docs/workflow-policy.md)
+  - [Workflow Policy & Architecture](docs/workflow-policy.md)
   - [Issue Templates & Labels Taxonomy](docs/templates-and-labels.md)
   - [Upstreaming & Synchronization Guide](UPSTREAMING.md)
 
@@ -43,6 +45,7 @@ Standard repository baseline for software projects maintained by the [Blowhorn A
 
 ## Repository Setup Checklist
 
+- [ ] Remove template-maintenance files (`upstream/`, `UPSTREAMING.md`, `IMPLEMENTATION_PLAN.md`, `scripts/sync-upstream.sh`, `scripts/validate.py`, `tests/`, and `.github/workflows/template-validation.yml`) if initializing a standalone project repository.
 - [ ] Update project title and description in `README.md`.
 - [ ] Configure `AGENTS.md` build and test verification commands.
 - [ ] Run `bash scripts/sync-labels.sh` to populate labels.

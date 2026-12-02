@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       registry:
-        description: "Target container registry (e.g. ghcr.io or docker.io)"
+        description: "Target container registry (authenticates with GITHUB_TOKEN; defaults to ghcr.io)"
         required: true
         default: "ghcr.io"
         type: string

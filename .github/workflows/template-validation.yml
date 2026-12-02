@@ -1,0 +1,36 @@
+name: Template Validation
+
+on:
+  pull_request:
+    branches: ["main", "master"]
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Template & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyYAML
+        run: python3 -m pip install --no-cache-dir pyyaml
+
+      - name: Run static validation suite
+        run: python3 scripts/validate.py
+
+      - name: Preview label synchronization
+        run: bash scripts/sync-labels.sh --dry-run
+
+      - name: Run validation unit tests
+        run: python3 -m unittest discover -s tests -v

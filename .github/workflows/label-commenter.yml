@@ -3,12 +3,9 @@ name: Label Commenter
 on:
   issues:
     types: [labeled]
-  pull_request_target:
-    types: [labeled]
 
 permissions:
   issues: write
-  pull-requests: write
   contents: read
 
 jobs:
