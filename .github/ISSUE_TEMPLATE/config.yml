@@ -1,15 +1,15 @@
 # Issue Template Configuration
-# Disables blank issues to ensure incoming reports are structured and actionable.
+# Disables blank issues so incoming reports use structured issue forms.
 
 blank_issues_enabled: false
 
 contact_links:
-  - name: ✉️ Email Support
-    url: mailto:support@blowhorn.ai
-    about: Reach out to the Blowhorn AI team directly for support, questions, or general inquiries.
-  - name: 🔒 Report a Security Vulnerability
-    url: mailto:security@blowhorn.ai
-    about: Privately report sensitive security issues and vulnerabilities directly to our security response team.
-  - name: 💬 Community Discussions
-    url: https://github.com/blowhorn-ai/repo-template/discussions
-    about: Ask questions, share ideas, and discuss design proposals with the community.
+  - name: Layer5 Community Slack
+    url: https://slack.layer5.io
+    about: Ask setup questions and connect with Blowhorn contributors.
+  - name: Blowhorn Support
+    url: https://blowhorn.ai/support/
+    about: Reach the team for general support and questions (do not submit security vulnerabilities here).
+  - name: Report a Security Vulnerability
+    url: https://github.com/blowhorn-ai/repo-template/security/policy
+    about: Read SECURITY.md to report vulnerabilities privately via security@blowhorn.ai.

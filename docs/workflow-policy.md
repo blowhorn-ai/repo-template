@@ -1,100 +1,39 @@
-# GitHub Actions Workflow Policy & Architecture
+# Workflow Architecture, Policy, and Security
 
-This document establishes the official workflow architecture, security standards, and configuration policies for repositories across the Blowhorn AI organization.
+All GitHub Actions workflows live in [`.github/workflows/`](../.github/workflows/). A newly generated repository passes its baseline checks without custom secrets or repository variables, while keeping continuous automation active on `blowhorn-ai/repo-template`.
 
----
+## 1. Architecture and Scope
 
-## 1. Universal vs. Optional vs. Excluded Workflows
+- **Self-contained workflows**: GitHub's **Use this template** copies tracked files on the default branch. Workflows stay self-contained in `.github/workflows/` rather than calling external `workflow_call` workflows so new repositories operate without cross-repo coupling until shared contracts are standardized.
+- **Portable defaults**: Standard automation (`ci`, `labeler`, `label-commenter`, `release-drafter`, `multi-platform`, optional `codeql-analysis`, and Dependabot) uses SHA-pinned Node 24 actions, `@AGENTS.md` (instead of symlinks), a built-in `gh` script for `label-commenter.yml`, split dry-run/publish container jobs, and `push:` triggers scoped to `["main", "master"]`.
+- **Custom default branches and merge queues**: Unfiltered `pull_request` triggers prevent stuck PR checks on any base branch. Repositories whose default branch is neither `main` nor `master` must add that branch to `on.push.branches` in `ci.yml`, `template-validation.yml`, `codeql-analysis.yml`, and `release-drafter.yml`. Add `merge_group` triggers only when enabling GitHub Merge Queue.
+- **Excluded project-specific workflows**: Application deployments (`deploy.yml`, `publish-blowhorn-tells.yml`), language/CLI release pipelines, Helm chart releasers, and Meshery-specific generators belong in their owning repositories rather than this template.
 
-Workflows are classified into three distinct categories:
+## 2. Default Workflows
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                          Workflow Taxonomy                             │
-├──────────────────────────┬──────────────────────────┬──────────────────┤
-│        Universal         │         Optional         │     Excluded     │
-│   (Always active)        │   (Project-specific)     │ (Domain-specific)│
-├──────────────────────────┼──────────────────────────┼──────────────────┤
-│ • ci.yml                 │ • slack.yml              │ • Meshery custom │
-│ • labeler.yml            │ • multi-platform.yml     │ • Tells deploy   │
-│ • label-commenter.yml    │ • codeql-analysis.yml    │ • npm publish    │
-│ • release-drafter.yml    │                          │                  │
-└──────────────────────────┴──────────────────────────┴──────────────────┘
-```
+| Workflow / Config | Triggers & Concurrency | Permissions & Timeout | Behavior |
+| --- | --- | --- | --- |
+| [`ci.yml`](../.github/workflows/ci.yml) | `pull_request`, `push` (`main`, `master`), `workflow_dispatch`; cancels stale same-PR runs | `contents: read`; `5` min | Checks out with `persist-credentials: false`; fails with `::error file=...::` if `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, or `LICENSE` is missing, empty, or whitespace-only. New projects add build, lint, and test steps here. |
+| [`template-validation.yml`](../.github/workflows/template-validation.yml) *(template-only)* | `pull_request`, `push` (`main`, `master`), `workflow_dispatch`; cancels stale same-PR runs | `contents: read`; `10` min | Installs Python `3.11` and [`requirements-dev.txt`](../requirements-dev.txt), runs `make check`, and runs checksum-verified `actionlint` `v1.7.12` across `.github/workflows/*.yml`. Retire alongside `scripts/validate.py`, `tests/test_validation.py`, `requirements-dev.txt`, and the `pip` block in `dependabot.yml`. |
+| [`dependabot.yml`](../.github/dependabot.yml) | Weekly schedule (`github-actions` grouped, `pip` for `requirements-dev.txt`; open PR limit `5` each) | Managed by Dependabot | Updates SHA-pinned actions and `PyYAML`. Review permissions, inputs, and runtime changes before merging (Dependabot commits do not carry DCO `Signed-off-by` lines). Enable Dependabot alerts and security updates separately under `Settings → Code security`. |
 
-### A. Universal Workflows
-Included and enabled in every repository created from this template:
-1. **`ci.yml`**: Baseline verification gate triggered on `push` and `pull_request` targeting `main` or `master`, plus `workflow_dispatch`. Projects add language setup, dependency installation, linting, and tests to the `verify` job.
-2. **`labeler.yml`**: Applies `area/*` and `component/*` labels to pull requests via `actions/labeler@v5` using `.github/labeler.yml`; triggered on `pull_request_target` (`opened`, `synchronize`, `reopened`, `ready_for_review`).
-3. **`label-commenter.yml`**: Posts onboarding and triage comments on issues via `peaceiris/actions-label-commenter@v1.10.0` using `.github/label-commenter-config.yml` (configured for `help wanted`, `good first issue`, and `status/in-progress`); triggered on `issues` (`labeled`).
-4. **`release-drafter.yml`**: Categorizes release notes via `release-drafter/release-drafter@v6` and `release-drafter.yml` (inside `.github/`); triggered on `push` (`main`, `master`) and `workflow_dispatch`.
+## 3. Optional and Template-Aware Integrations
 
-### B. Optional & Configurable Workflows
-Configured based on specific project needs and technology stack:
-1. **`slack.yml`**: Sends distinct Slack notifications via `chat.postMessage` when an issue is opened (`issues: opened`), an issue is labeled (`issues: labeled`), or the repository receives a new star (`watch: started`). Checks for `secrets.SLACK_BOT_TOKEN` first and skips notifications cleanly with a log message if it is unavailable. Target channel is configurable via `vars.SLACK_CHANNEL` (defaults to `general`).
-2. **`multi-platform.yml`**: Manual-dispatch (`workflow_dispatch`) multi-architecture container image build (`linux/amd64`, `linux/arm64` by default) using QEMU and Docker Buildx. Accepts inputs for `registry` (default `ghcr.io`), `image` (default `ghcr.io/blowhorn-ai/repo-template`), `tag` (default `latest`), `platforms`, and `push` (default `false`). Publishing is disabled by default; when `push` is set to `true`, `docker/login-action@v3` authenticates using `github.actor` and `secrets.GITHUB_TOKEN` (no separate registry token is configured).
-3. **`codeql-analysis.yml`**: Generic optional Static Application Security Testing (SAST) starter workflow (`CodeQL Analysis (Optional)`) using GitHub CodeQL (`github/codeql-action/*@v3`). Triggered on `push` and `pull_request` targeting `main` or `master`, weekly `schedule` (`0 6 * * 1`), and `workflow_dispatch`. Configured as `python` for `blowhorn-ai/repo-template`'s validation scripts and tests (adopting repositories customize the matrix for their codebase: `c-cpp`, `csharp`, `go`, `java-kotlin`, `javascript-typescript`, `python`, `ruby`, `swift`), and skips SARIF upload on external fork PRs (`upload: never`) where tokens have read-only `security-events`.
+To avoid unwanted label creation or scanning failures on newly generated repositories while keeping `blowhorn-ai/repo-template` covered without manual variables, optional integrations check `github.event.repository.is_template == true` alongside explicit repository variables (`Settings → Secrets and variables → Actions`).
 
-### C. Repository Maintenance & Excluded Workflows
-- **Template Repository Self-Validation (`template-validation.yml`)**: Maintenance workflow for `blowhorn-ai/repo-template` itself that runs `scripts/validate.py`, `scripts/sync-labels.sh --dry-run`, and `tests/test_validation.py` on pushes and pull requests to `main`/`master` (keeping `ci.yml` clean as the starter template for derived repositories).
-- **Intentionally Excluded Workflows**: These organization- or project-specific workflows from Layer5, Meshery, or Tells are **excluded** from this template baseline:
-  - **Tells-Specific Workflows**:
-    - `deploy.yml`: Cloudflare Workers deployment tightly coupled to Tells edge endpoints and Cloudflare API credentials.
-    - `publish-blowhorn-tells.yml`: npm trusted publishing for the `@blowhorn/tells` package.
-  - **Meshery-Specific Workflows**:
-    - Customized Meshery CodeQL configuration: Excluded in favor of the generic optional `.github/workflows/codeql-analysis.yml` starter workflow included above.
-    - `mesheryctl-ci.yml`, `build-and-release-ctl.yml`: Meshery command-line CLI packaging (Homebrew, Scoop).
-    - `helm-chart-releaser.yml`: Kubernetes Helm chart releases.
-    - `build-ui-and-server.yml`: Monolithic Meshery UI/Server compilation.
-    - `model-generator.yml`, `integrations-updater.yml`: Meshery cloud models and meshsync integrations catalog.
-    - `preview-site.yml`, `redocly.yml`, `graphql.yml`: Meshery documentation portals and GraphQL schema generators.
+| Workflow | Triggers & Concurrency | Permissions & Timeout | Variables / Secrets | Behavior & Safety Controls |
+| --- | --- | --- | --- | --- |
+| [`labeler.yml`](../.github/workflows/labeler.yml) | `pull_request_target` (`opened`, `synchronize`, `reopened`, `ready_for_review`); cancels stale same-PR runs | `contents: read`, `pull-requests: write`; `5` min | Downstream opt-in: `ENABLE_TRIAGE=true` (template opt-out: `'false'`) | Runs `actions/labeler@v7.0.0` (`sync-labels: false`) via GitHub API without checking out PR code. Gated on new repos because `actions/labeler` auto-creates missing labels as unstyled gray labels. |
+| [`label-commenter.yml`](../.github/workflows/label-commenter.yml) | `issues` (`labeled`); queues serially per issue | `issues: write`; `3` min | Downstream opt-in: `ENABLE_TRIAGE=true` (template opt-out: `'false'`) | Skips closed issues and non-target labels at job level. For open issues labeled `help wanted` or `good first issue`, checks `github-actions[bot]` comments for an HTML marker before posting with `gh issue comment` so duplicates are avoided and user comments cannot spoof the marker. |
+| [`release-drafter.yml`](../.github/workflows/release-drafter.yml) | `push` (`main`, `master`), `workflow_dispatch`; queues serially per ref | `contents: write`, `pull-requests: read`; `5` min | Downstream opt-in: `ENABLE_RELEASE_DRAFTS=true` (template opt-out: `'false'`) or `workflow_dispatch` | Enforces `github.ref == format('refs/heads/{0}', github.event.repository.default_branch)`. Runs `release-drafter@v7.11.0` with `config-name: release-drafter.yml` and never auto-publishes releases. |
+| [`codeql-analysis.yml`](../.github/workflows/codeql-analysis.yml) | `pull_request`, `push` (`main`, `master`), `schedule` (`23 6 * * 1`), `workflow_dispatch`; cancels stale same-PR runs | `contents: read`, `security-events: write`; `30` min | Downstream opt-in: `ENABLE_CODEQL=true` (template auto-runs; opt-out: `'false'`) | Uses `build-mode: none` for `["python"]` (update matrix/build mode for compiled languages) and `upload: never` on external fork PRs while allowing same-repo/Dependabot PR uploads. Webhook triggers check `github.event.repository.is_template == true`, and scheduled runs keep a `github.repository == 'blowhorn-ai/repo-template'` fallback (because `docs.github.com` documents `schedule` without a webhook repository payload guarantee). Manual `workflow_dispatch` remains available; never run Advanced Setup alongside GitHub Default Setup. |
+| [`slack.yml`](../.github/workflows/slack.yml) | `issues` (`opened`, `labeled`), `watch` (`started`) | `{}` (none); `3` min | Var: `SLACK_CHANNEL`; Secret: `SLACK_BOT_TOKEN` | Skips if `SLACK_CHANNEL` or `SLACK_BOT_TOKEN` is unset, filters `labeled` events to open issues (`good first issue`, `first-timers-only`, `help wanted`), escapes mentions/links via `jq` (`mrkdwn: false`, `link_names: false`), enforces `curl` timeouts (`10s`/`20s`), and emits `::warning::` on delivery failure without failing CI or printing tokens. |
+| [`multi-platform.yml`](../.github/workflows/multi-platform.yml) | `workflow_dispatch` (`tag`, `platforms`, `push` default `false`) | Top/dry: `contents: read`; `publish`: `contents: read`, `packages: write`; `5`/`30` min | Automatic `GITHUB_TOKEN` (`publish` job only) | `prepare` validates `TAG`/`PLATFORMS` regexes, requires root `Dockerfile`, and blocks `push=true` outside `refs/heads/<default_branch>`. Dry builds omit `packages: write`; `publish` pushes only to `ghcr.io`. Add branch protection and an optional protected GitHub Environment before enabling pushes. |
 
----
+## 4. Security and Extension Policy
 
-## 2. Configuration, Triggers & Secrets Management
-
-| Workflow | Triggers | Required / Optional Secrets, Variables & Inputs | Permissions Declared | Actual Failure & Skip Behavior |
-| :--- | :--- | :--- | :--- | :--- |
-| `ci.yml` | `pull_request` (`main`, `master`), `push` (`main`, `master`), `workflow_dispatch` | None | `contents: read` | Runs baseline verification step; fails only if configured build/test steps fail |
-| `labeler.yml` | `pull_request_target` (`opened`, `synchronize`, `reopened`, `ready_for_review`) | `GITHUB_TOKEN` (auto) | `contents: read`, `pull-requests: write` | Fails if `.github/labeler.yml` is invalid or token lacks write permissions |
-| `label-commenter.yml` | `issues` (`labeled`) | `GITHUB_TOKEN` (auto) | `issues: write`, `contents: read` | Fails if config is invalid or token lacks issue write permissions |
-| `release-drafter.yml` | `push` (`main`, `master`), `workflow_dispatch` | `GITHUB_TOKEN` (auto) | `contents: write`, `pull-requests: read` | Runs `release-drafter/release-drafter@v6` with `.github/release-drafter.yml`; fails on invalid config or insufficient token permissions |
-| `slack.yml` | `issues` (`opened`, `labeled`), `watch` (`started`) | Secret: `SLACK_BOT_TOKEN` (optional); Var: `vars.SLACK_CHANNEL` (defaults to `general`) | `contents: read`, `issues: read` | **Graceful skip**: logs notice and exits 0 if `SLACK_BOT_TOKEN` is unset; logs warning without failing job if Slack API returns an error |
-| `multi-platform.yml` | `workflow_dispatch` | Secret: `GITHUB_TOKEN` (auto, used only when `push: true`); Inputs: `registry`, `image`, `tag`, `platforms`, `push` (`false` default) | `contents: read`, `packages: write` | Skips registry login and publishing when `push: false`; when `push: true`, logs in with `GITHUB_TOKEN` and fails if auth or push is rejected |
-| `codeql-analysis.yml` | `push` (`main`, `master`), `pull_request` (`main`, `master`), `schedule` (`0 6 * * 1`), `workflow_dispatch` | None (uses default token; matrix set to `python` at root) | `contents: read`, `security-events: write` | Skips SARIF upload on external fork PRs (`upload: never`); fails if CodeQL init, autobuild, or analysis fails (no credential-based skip check) |
-| `template-validation.yml` *(root-only)* | `pull_request` (`main`, `master`), `push` (`main`, `master`), `workflow_dispatch` | None | `contents: read` | Runs `scripts/validate.py`, `scripts/sync-labels.sh --dry-run`, and `tests/test_validation.py`; fails on any static check or test failure |
-
-### Optional Workflow Credential & Execution Behavior
-Optional workflows differ in how they handle credentials and defaults rather than sharing a single skip mechanism:
-- **`slack.yml`** checks `SLACK_BOT_TOKEN` in a dedicated pre-step (`check_token`) and skips the notification step cleanly when the secret is unset:
-  ```bash
-  if [ -z "$SLACK_BOT_TOKEN" ]; then
-    echo "SLACK_BOT_TOKEN secret is not set; skipping Slack notifications."
-    echo "configured=false" >> "$GITHUB_OUTPUT"
-  else
-    echo "configured=true" >> "$GITHUB_OUTPUT"
-  fi
-  ```
-- **`multi-platform.yml`** gates `docker/login-action@v3` on `if: ${{ inputs.push }}` (with `push` defaulting to `false`) and authenticates using `github.actor` and `secrets.GITHUB_TOKEN`. No separate registry token is supported unless the workflow is customized.
-- **`codeql-analysis.yml`** uses the workflow's default GitHub token with `security-events: write` and does not check for optional secrets before running.
-
----
-
-## 3. Primary Branch Conventions (`main` vs. `master`)
-
-Repositories across Blowhorn and open source projects vary in their primary branch naming (`master` in `blowhorn-ai/repo-template` and Layer5; `main` in many modern repositories).
-
-The branch-triggered template workflows (`ci.yml`, `release-drafter.yml`, `codeql-analysis.yml`, and root `template-validation.yml`) are configured with dual-branch triggers for both `main` and `master`:
-```yaml
-branches: ["main", "master"]
-```
-This ensures branch-triggered workflows operate immediately upon repository initialization whether the default branch is `main` or `master`. (Event-driven workflows without branch filters—`labeler.yml`, `label-commenter.yml`, `slack.yml`, and `multi-platform.yml`—operate regardless of primary branch name, and `label-commenter.yml` explicitly checks out `github.event.repository.default_branch`.)
-
----
-
-## 4. Security & Permissions Policy
-
-1. **Principle of Least Privilege**: Each workflow declares explicit top-level `permissions:`. Never grant `permissions: write-all`.
-2. **`pull_request_target` Safety**: Used only where PR write permissions are needed for fork PRs (`labeler.yml`). Workflows triggered by `pull_request_target` must **never** check out and execute untrusted code from fork branches (`labeler.yml` does not run checkout).
-3. **Third-Party Action Pinning**: Actions must be pinned to version tags or immutable commit SHAs from verified publishers (`actions/*`, `docker/*`, `github/*`, `peaceiris/*`, `release-drafter/*`).
-4. **Credential Isolation**: No secrets, auth tokens, Slack webhook URLs, or internal endpoints may ever be committed directly to workflow files.
+1. **Least-privilege permissions**: Every workflow declares explicit top-level `permissions:` (`{}` when unused), scoping `packages: write` strictly to `publish`. Never use `write-all`.
+2. **Safe `pull_request_target` usage**: Never check out or execute untrusted fork code, caches, or artifacts inside `pull_request_target`.
+3. **Immutable pins and input hygiene**: Pin external actions to full 40-character commit SHAs, set `persist-credentials: false` on `actions/checkout`, and pass untrusted `github.event.*` / `inputs.*` fields via quoted `env:` variables rather than inline shell interpolation.
+4. **Local and CI linting**: Run `make check` and `actionlint .github/workflows/*.yml` locally (with `shellcheck` installed when validating edits to `run:` scripts, matching `ubuntu-latest` CI), then verify live triggers in a draft PR.
+5. **Reusable workflows**: Keep app-specific deploy and release logic in owning repositories; extract `workflow_call` templates only after multiple repositories converge on the same contract.

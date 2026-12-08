@@ -1,39 +1,65 @@
 # Contributing to Blowhorn AI
 
-Thank you for your interest in contributing to Blowhorn AI! We welcome community contributions, bug reports, and suggestions.
-
-## Code of Conduct
-
-All contributors and maintainers are expected to adhere to our [Code of Conduct](CODE_OF_CONDUCT.md).
+Thank you for contributing. All participants are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Getting Started
 
-1. Check the [Issues](https://github.com/blowhorn-ai/repo-template/issues) page for existing tasks or bug reports.
-2. Look for issues labeled [`good first issue`](https://github.com/blowhorn-ai/repo-template/labels/good%20first%20issue) or [`help wanted`](https://github.com/blowhorn-ai/repo-template/labels/help%20wanted).
-3. Comment on the issue you would like to work on before starting to ensure coordination.
+1. **Find an issue**: Browse open issues in the repository and look for unassigned tasks labeled `good first issue` or `help wanted`.
+2. **Coordinate first**: Comment on the issue to confirm it is free and outline your approach before starting work.
+3. **Fork and clone**: Fork the repository on GitHub and clone your fork locally.
+4. **Configure upstream**: Add the official repository as `upstream` and fetch its default branch so you branch from current history:
+   ```bash
+   git remote add upstream <upstream-repository-url>
+   git fetch upstream
+   ```
+5. **Create a feature branch**: Branch from the upstream default branch using a descriptive prefix (`feat/`, `fix/`, `docs/`, or `chore/`):
+   ```bash
+   git switch -c feat/short-description upstream/<default-branch>
+   ```
+6. **Install dependencies**: Follow the [local setup](README.md#verify-the-template) in the README before making changes.
 
-## Pull Request Guidelines
+## Local checks
 
-1. **Branch Naming**: Use a descriptive branch prefix such as `feat/`, `fix/`, `docs/`, or `chore/` (e.g. `feat/user-auth`, `fix/login-crash`).
-2. **Commit Messages**: Write clear, descriptive commit messages.
-3. **Keep Changes Focused**: Each pull request should address a single concern or feature.
-4. **Testing**: Run tests locally and add test coverage for bug fixes or new functionality.
-5. **Documentation**: Update relevant documentation when adding features or altering configuration.
+Run the full verification target from the repository root:
 
-## Developer Certificate of Origin (DCO) & Commit Sign-Off
-
-To ensure legal clarity and open-source provenance, Blowhorn AI projects follow the [Developer Certificate of Origin (DCO)](https://developercertificate.org/) standard. All contributors are required to sign off on their commits.
-
-Sign off your commit using the `-s` (or `--signoff`) flag:
 ```bash
-git commit -s -m "feat(core): add feature description"
+make check
 ```
-The `-s` flag appends `Signed-off-by: Your Name <your.email@example.com>` to the commit message, certifying that you wrote or have the right to submit the code under the project's open source license.
 
-> **Note on Historical Commits**: Commits created during initial repository setup prior to formal DCO enforcement may lack sign-off lines; existing published commit history is preserved without rewriting. All new commits on active branches must be signed off.
+Or run the checks directly without Make:
 
-## Contact & Questions
+```bash
+python3 scripts/validate.py
+python3 -m unittest discover -s tests -v
+```
 
-If you have questions, please reach out via:
-- Email: [support@blowhorn.ai](mailto:support@blowhorn.ai)
-- Security inquiries: [security@blowhorn.ai](mailto:security@blowhorn.ai)
+Before committing, inspect whitespace and formatting with `git diff --check` and `git diff --cached --check`. When changing GitHub Actions workflows, follow the [workflow guide](docs/workflow-policy.md) and run `actionlint` if installed locally.
+
+## Commits and DCO Sign-Off
+
+- Keep commits focused on a single logical change and write clear commit messages explaining what changed and why.
+- Blowhorn AI uses the [Developer Certificate of Origin (DCO)](https://developercertificate.org/). Sign off every commit with `-s` (`--signoff`):
+
+```bash
+git commit -s -m "feat(docs): clarify contributor workflow"
+```
+
+This appends `Signed-off-by: Your Name <your.email@example.com>`, certifying that you wrote or have the right to submit the contribution under the repository license. Never sign off on someone else's behalf.
+
+## Pull Requests and Review
+
+1. Push your feature branch to your fork (`origin`), never directly to `upstream`.
+2. Open a pull request against the upstream default branch and complete all sections of the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
+3. Include the exact commands you ran, the results you observed, and any checks you could not run (such as hosted-only GitHub Actions behavior).
+4. Respond to review feedback with focused, signed-off commits and re-run `make check` after updates.
+
+## AI-Assisted Contributions
+
+- Treat AI-assisted changes with the same rigor as manual edits: review the full diff yourself and run every cited check locally.
+- Disclose material AI assistance and any verification limits in your pull request description.
+- Never paste credentials, tokens, private reports, or confidential logs into prompts, issues, or pull requests.
+
+## Security and Contact
+
+- **Security vulnerabilities**: Report privately via [`SECURITY.md`](SECURITY.md) (`security@blowhorn.ai`). Never disclose vulnerabilities in public issues or pull requests.
+- **General support**: Contact [support@blowhorn.ai](mailto:support@blowhorn.ai) or ask setup questions in [Layer5 Slack](https://slack.layer5.io).
