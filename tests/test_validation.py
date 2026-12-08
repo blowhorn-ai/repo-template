@@ -63,6 +63,14 @@ class ValidationTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("Overly broad or non-granular 'permissions:'", out)
 
+    def test_invalid_labels_yml_fails(self):
+        labels = os.path.join(self.tmp_root, ".github", "labels.yml")
+        with open(labels, "w", encoding="utf-8") as f:
+            f.write("- name: broken-label\n")
+        ok, out = self._run_quiet(validate.validate_issue_templates, self.tmp_root)
+        self.assertFalse(ok)
+        self.assertIn("Invalid label entry in .github/labels.yml", out)
+
     def test_markdown_links_check_covers_dot_github(self):
         tpl = os.path.join(self.tmp_root, ".github", "ISSUE_TEMPLATE", "bug_report.md")
         with open(tpl, "a", encoding="utf-8") as f:
@@ -70,14 +78,6 @@ class ValidationTests(unittest.TestCase):
         ok, out = self._run_quiet(validate.validate_markdown_links, self.tmp_root)
         self.assertFalse(ok)
         self.assertIn(".github/ISSUE_TEMPLATE/bug_report.md", out)
-
-    def test_shared_file_parity_detects_drift(self):
-        upstream_slack = os.path.join(self.tmp_root, "upstream", ".github", "workflows", "slack.yml")
-        with open(upstream_slack, "a", encoding="utf-8") as f:
-            f.write("\n# drift\n")
-        ok, out = self._run_quiet(validate.validate_shared_file_parity, self.tmp_root)
-        self.assertFalse(ok)
-        self.assertIn("Drift detected in identical shared file: .github/workflows/slack.yml", out)
 
     def test_parse_frontmatter_rejects_malformed_inputs(self):
         bad_file = os.path.join(self.tmp_root, "bad.md")
@@ -90,27 +90,6 @@ class ValidationTests(unittest.TestCase):
             f.write("---\n- list\n- not-mapping\n---\nBody\n")
         with self.assertRaises(ValueError):
             validate.parse_frontmatter(bad_file)
-
-    def test_sync_upstream_detects_leak_missing_file_and_unknown_flag(self):
-        script = os.path.join(self.tmp_root, "scripts", "sync-upstream.sh")
-
-        ok_res = subprocess.run(["bash", script, "--check"], capture_output=True, text=True)
-        self.assertEqual(ok_res.returncode, 0, msg=ok_res.stdout + ok_res.stderr)
-
-        bad_flag = subprocess.run(["bash", script, "--sync"], capture_output=True, text=True)
-        self.assertEqual(bad_flag.returncode, 2)
-
-        upstream_readme = os.path.join(self.tmp_root, "upstream", "README.md")
-        with open(upstream_readme, "a", encoding="utf-8") as f:
-            f.write("\nBlowhorn AI leak\n")
-        leak_res = subprocess.run(["bash", script, "--check"], capture_output=True, text=True)
-        self.assertNotEqual(leak_res.returncode, 0)
-        self.assertIn("Detected Blowhorn identifier", leak_res.stdout)
-
-        os.remove(upstream_readme)
-        missing_res = subprocess.run(["bash", script, "--check"], capture_output=True, text=True)
-        self.assertNotEqual(missing_res.returncode, 0)
-        self.assertIn("Missing in upstream: README.md", missing_res.stdout)
 
     def test_sync_labels_dry_run_and_unknown_flag(self):
         script = os.path.join(REPO_ROOT, "scripts", "sync-labels.sh")

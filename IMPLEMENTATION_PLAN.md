@@ -10,7 +10,7 @@ This implementation fulfills GitHub issue [#89](https://github.com/blowhorn-ai/t
 
 ### Primary Goals
 1. **Blowhorn Standard Template**: Establish an authoritative repository template containing GitHub workflows, issue templates, label taxonomies, PR templates, agent instructions, and community policies adapted specifically for Blowhorn AI.
-2. **Upstream Reusability (`upstream/`)**: Provide an organization-neutral template version in `upstream/` ready for contribution to upstream open-source repositories or adoption by other organizations.
+2. **Single-Copy Baseline**: Keep the repository root as the clean single-copy template copied by GitHub's **Use this template** flow (the experimental `upstream/` mirror introduced in PR #1 was later removed per Issue #3).
 3. **Workflow Strategy & Exclusions**: Define clear boundaries between universal, optional, and intentionally excluded workflows (such as Meshery-specific orchestration or Tells-specific Cloudflare/npm deploy pipelines).
 4. **Label & Template Accounting**: Account for adopted and excluded issue labels and templates from Layer5 and Meshery, documenting explicit rationales for inclusions, adaptations, and exclusions.
 5. **Quality & Security**: Enforce strict workflow permissions (least privilege), action version pinning, secret handling, and automated repository checks.
@@ -52,7 +52,7 @@ Defines 32 canonical labels across seven categories:
 ### Optional & Configurable Workflows
 1. **`slack.yml`**: Configurable Slack notifications triggered when issues are opened (`issues: opened`), issues are labeled (`issues: labeled`), or the repository receives a new star (`watch: started`). Checks for `SLACK_BOT_TOKEN` before sending and skips notifications with a clear log message if unavailable; target channel defaults to `general` via `vars.SLACK_CHANNEL`.
 2. **`multi-platform.yml`**: Multi-architecture container image builder using Docker Buildx and QEMU (`linux/amd64`, `linux/arm64` by default). Manually triggered through `workflow_dispatch` with configurable `registry`, `image`, `tag`, `platforms`, and `push` inputs. Image publishing is disabled by default (`push: false`); when pushing is enabled, authentication uses GitHub Actions `GITHUB_TOKEN`.
-3. **`codeql-analysis.yml`**: Generic optional CodeQL static analysis workflow (`CodeQL Analysis (Optional)`), triggered on `push` and `pull_request` (`main`, `master`), weekly `schedule`, and `workflow_dispatch`. Configured as `python` in this template repo's root workflow (matching its Python scripts/tests), while `upstream/` provides a `javascript-typescript` starter matrix; skips SARIF upload on external fork PRs (`upload: never`).
+3. **`codeql-analysis.yml`**: Generic optional CodeQL static analysis workflow (`CodeQL Analysis (Optional)`), triggered on `push` and `pull_request` (`main`, `master`), weekly `schedule`, and `workflow_dispatch`. Configured as `python` in this template repository (matching its Python scripts/tests; adopting repositories adjust the matrix for their stack) and skips SARIF upload on external fork PRs (`upload: never`).
 
 ### Intentionally Excluded Workflows
 - **Tells-specific deployment**: Cloudflare Workers deployment (`deploy.yml`) and npm package publishing (`publish-blowhorn-tells.yml`) are excluded from the template baseline.
@@ -72,11 +72,10 @@ Defines 32 canonical labels across seven categories:
 
 ---
 
-## 5. Upstream Neutrality & Verification Strategy
+## 5. Repository Structure & Verification Strategy
 
-- **`upstream/` directory**: Contains the 31 organization-neutral template files corresponding to the shared template baseline, with Blowhorn-specific identifiers (`blowhorn-ai`, `Blowhorn AI`, `support@blowhorn.ai`, `security@blowhorn.ai`, `community@blowhorn.ai`) replaced by generic wording or documented placeholders (`<ORGANIZATION>`, `<PROJECT_NAME>`, `<REPO>`, `support@example.com`, `security@example.com`, `community@example.com`). Root-only maintenance files (`.gitignore`, `IMPLEMENTATION_PLAN.md`, `UPSTREAMING.md`, `.github/workflows/template-validation.yml`, `scripts/sync-upstream.sh`, `scripts/validate.py`, `tests/test_validation.py`) are not mirrored in `upstream/`.
-- **`UPSTREAMING.md`**: Upstreaming guide detailing root-vs-upstream differences, placeholder mappings, and upstream contribution considerations.
-- **`scripts/sync-upstream.sh`**: Upstream verification script (`--check`) that checks for the 31 expected shared file paths at root and under `upstream/` and scans `upstream/` case-insensitively for `blowhorn`. It does not synchronize files, compare file contents between the root and `upstream/`, or verify exact content parity.
+- **Single-Copy Template**: GitHub's **Use this template** feature copies everything on `master`. The duplicate `upstream/` directory, `UPSTREAMING.md`, and `scripts/sync-upstream.sh` added in PR `#1` were removed per Issue `#3` so derived repositories start with one clean template baseline without duplicate files.
+- **Template Self-Validation**: [`scripts/validate.py`](scripts/validate.py), [`tests/test_validation.py`](tests/test_validation.py), and [`.github/workflows/template-validation.yml`](.github/workflows/template-validation.yml) verify the template repository itself while keeping [`.github/workflows/ci.yml`](.github/workflows/ci.yml) as a minimal starter for derived projects.
 
 ---
 
@@ -85,8 +84,6 @@ Defines 32 canonical labels across seven categories:
 1. [x] Clone `blowhorn-ai/repo-template` and branch to `feat/repository-template`.
 2. [x] Flesh out and adapt all Blowhorn configuration files, workflows, documentation, and agent skills.
 3. [x] Flesh out `docs/workflow-policy.md` and `docs/templates-and-labels.md`.
-4. [x] Implement the `upstream/` template directory structure.
-5. [x] Provide upstream verification script `scripts/sync-upstream.sh`.
-6. [x] Author `UPSTREAMING.md`.
-7. [x] Validate repository files with `scripts/validate.py` and `tests/test_validation.py` (PyYAML parsing with duplicate-key detection, parsed workflow `permissions:`/`on`/`jobs` and exclusion keyword checks, parsed YAML frontmatter checks on issue templates and agent skills, canonical `.github/labels.yml` parity checks, exact content parity across the 18 unbranded shared files, shell script executable permissions and `bash -n` syntax checks, internal relative Markdown link checks across all Markdown files, `scripts/sync-upstream.sh --check`, and behavior/failure-path unit tests). Note: `scripts/validate.py` performs static file checks rather than GitHub Actions runtime execution or content parity across the 13 tailored/organization-specific shared files.
-8. [x] Commit focused changes with clear commit messages.
+4. [x] Initially implemented `upstream/`, `UPSTREAMING.md`, and `scripts/sync-upstream.sh` in PR `#1`, then removed them per Issue `#3` to keep a single-copy template repository.
+5. [x] Validate repository files with `scripts/validate.py` and `tests/test_validation.py` (PyYAML parsing with duplicate-key detection, parsed workflow `permissions:`/`on`/`jobs` and exclusion keyword checks, parsed YAML frontmatter checks on issue templates and agent skills, `.github/labels.yml` schema checks, shell script executable permissions and `bash -n` syntax checks, internal relative Markdown link checks across all Markdown files, and behavior/failure-path unit tests). Note: `scripts/validate.py` performs static file checks rather than GitHub Actions runtime execution.
+6. [x] Commit focused changes with clear commit messages.

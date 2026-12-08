@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """scripts/validate.py
 Static validation checks for YAML files, GitHub Actions workflows, issue
-templates, canonical labels, agent skills, shell scripts, Markdown links,
-identical shared files, and upstream/ file-presence and identifier checks.
+templates, canonical labels, agent skills, shell scripts, and Markdown links.
 """
 
 import argparse
@@ -27,27 +26,6 @@ EXPECTED_WORKFLOWS = [
     "release-drafter.yml",
     "multi-platform.yml",
     "codeql-analysis.yml",
-]
-
-IDENTICAL_SHARED_FILES = [
-    "CLAUDE.md",
-    "LICENSE",
-    "scripts/sync-labels.sh",
-    ".github/labels.yml",
-    ".github/labeler.yml",
-    ".github/release-drafter.yml",
-    ".github/PULL_REQUEST_TEMPLATE.md",
-    ".github/ISSUE_TEMPLATE/documentation.md",
-    ".github/ISSUE_TEMPLATE/feature_request.md",
-    ".github/ISSUE_TEMPLATE/ci.md",
-    ".github/workflows/label-commenter.yml",
-    ".github/workflows/labeler.yml",
-    ".github/workflows/release-drafter.yml",
-    ".github/workflows/slack.yml",
-    ".agents/skills/code-review/SKILL.md",
-    ".agents/skills/documentation/SKILL.md",
-    ".agents/skills/repo-navigation/SKILL.md",
-    ".agents/skills/testing/SKILL.md",
 ]
 
 
@@ -166,99 +144,80 @@ def _validate_single_workflow(wf_path: str, wf_name: str, repo_root: str) -> int
 
 def validate_workflows(repo_root: str = REPO_ROOT):
     log("2. Validating GitHub Actions Workflows")
-    upstream_dir = os.path.join(repo_root, "upstream")
-    workflow_dirs = [
-        os.path.join(repo_root, ".github", "workflows"),
-        os.path.join(upstream_dir, ".github", "workflows"),
-    ]
+    wf_dir = os.path.join(repo_root, ".github", "workflows")
+    if not os.path.isdir(wf_dir):
+        print("  [FAIL] Missing workflow directory: .github/workflows")
+        return False
 
     errors = 0
-    for wf_dir in workflow_dirs:
-        rel_dir = os.path.relpath(wf_dir, repo_root)
-        if not os.path.isdir(wf_dir):
-            print(f"  [FAIL] Missing workflow directory: {rel_dir}")
+    for wf_name in EXPECTED_WORKFLOWS:
+        wf_path = os.path.join(wf_dir, wf_name)
+        if not os.path.isfile(wf_path):
+            print(f"  [FAIL] Missing expected workflow: .github/workflows/{wf_name}")
             errors += 1
-            continue
 
-        for wf_name in EXPECTED_WORKFLOWS:
-            wf_path = os.path.join(wf_dir, wf_name)
-            if not os.path.isfile(wf_path):
-                print(f"  [FAIL] Missing expected workflow: {os.path.relpath(wf_path, repo_root)}")
-                errors += 1
-
-        for entry in sorted(os.listdir(wf_dir)):
-            if entry.endswith((".yml", ".yaml")):
-                wf_path = os.path.join(wf_dir, entry)
-                if os.path.isfile(wf_path):
-                    errors += _validate_single_workflow(wf_path, entry, repo_root)
+    for entry in sorted(os.listdir(wf_dir)):
+        if entry.endswith((".yml", ".yaml")):
+            wf_path = os.path.join(wf_dir, entry)
+            if os.path.isfile(wf_path):
+                errors += _validate_single_workflow(wf_path, entry, repo_root)
     return errors == 0
 
 
 def validate_issue_templates(repo_root: str = REPO_ROOT):
     log("3. Validating Issue Templates, Config & Labels")
-    upstream_dir = os.path.join(repo_root, "upstream")
-    template_dirs = [
-        os.path.join(repo_root, ".github", "ISSUE_TEMPLATE"),
-        os.path.join(upstream_dir, ".github", "ISSUE_TEMPLATE"),
-    ]
-
+    t_dir = os.path.join(repo_root, ".github", "ISSUE_TEMPLATE")
     errors = 0
     expected_templates = ["bug_report.md", "feature_request.md", "documentation.md", "ci.md", "config.yml"]
 
-    for t_dir in template_dirs:
-        for t_file in expected_templates:
-            p = os.path.join(t_dir, t_file)
-            rel = os.path.relpath(p, repo_root)
-            if not os.path.isfile(p):
-                print(f"  [FAIL] Missing template: {rel}")
+    for t_file in expected_templates:
+        p = os.path.join(t_dir, t_file)
+        rel = os.path.relpath(p, repo_root)
+        if not os.path.isfile(p):
+            print(f"  [FAIL] Missing template: {rel}")
+            errors += 1
+            continue
+
+        if t_file == "config.yml":
+            try:
+                cfg_docs = parse_yaml_file(p)
+                cfg = cfg_docs[0] if cfg_docs else {}
+            except Exception as e:
+                print(f"  [FAIL] Invalid config YAML in {rel}: {e}")
                 errors += 1
                 continue
-
-            if t_file == "config.yml":
-                try:
-                    cfg_docs = parse_yaml_file(p)
-                    cfg = cfg_docs[0] if cfg_docs else {}
-                except Exception as e:
-                    print(f"  [FAIL] Invalid config YAML in {rel}: {e}")
-                    errors += 1
-                    continue
-                if not isinstance(cfg, dict) or cfg.get("blank_issues_enabled") is not False:
-                    print(f"  [FAIL] blank_issues_enabled is not false in {rel}")
-                    errors += 1
-                else:
-                    print(f"  [OK] Blank issues disabled in {rel}")
+            if not isinstance(cfg, dict) or cfg.get("blank_issues_enabled") is not False:
+                print(f"  [FAIL] blank_issues_enabled is not false in {rel}")
+                errors += 1
             else:
-                try:
-                    fm = parse_frontmatter(p)
-                except Exception as e:
-                    print(f"  [FAIL] Invalid YAML frontmatter in {rel}: {e}")
-                    errors += 1
-                    continue
-                if not fm.get("name") or not fm.get("about"):
-                    print(f"  [FAIL] Incomplete frontmatter ('name'/'about') in {rel}")
-                    errors += 1
-                else:
-                    print(f"  [OK] Valid issue template: {rel}")
+                print(f"  [OK] Blank issues disabled in {rel}")
+        else:
+            try:
+                fm = parse_frontmatter(p)
+            except Exception as e:
+                print(f"  [FAIL] Invalid YAML frontmatter in {rel}: {e}")
+                errors += 1
+                continue
+            if not fm.get("name") or not fm.get("about"):
+                print(f"  [FAIL] Incomplete frontmatter ('name'/'about') in {rel}")
+                errors += 1
+            else:
+                print(f"  [OK] Valid issue template: {rel}")
 
-    root_labels_path = os.path.join(repo_root, ".github", "labels.yml")
-    upstream_labels_path = os.path.join(upstream_dir, ".github", "labels.yml")
+    labels_path = os.path.join(repo_root, ".github", "labels.yml")
     try:
-        root_labels = parse_yaml_file(root_labels_path)[0]
-        upstream_labels = parse_yaml_file(upstream_labels_path)[0]
-        if not isinstance(root_labels, list) or not root_labels:
+        labels = parse_yaml_file(labels_path)[0]
+        if not isinstance(labels, list) or not labels:
             print("  [FAIL] .github/labels.yml must contain a non-empty list")
             errors += 1
-        elif root_labels != upstream_labels:
-            print("  [FAIL] .github/labels.yml and upstream/.github/labels.yml differ")
-            errors += 1
         else:
-            for item in root_labels:
+            for item in labels:
                 if not isinstance(item, dict) or not item.get("name") or not item.get("color"):
                     print(f"  [FAIL] Invalid label entry in .github/labels.yml: {item}")
                     errors += 1
                     break
             else:
-                print(f"  [OK] Canonical labels verified ({len(root_labels)} labels matching upstream)")
+                print(f"  [OK] Canonical labels verified ({len(labels)} labels)")
     except Exception as e:
         print(f"  [FAIL] Error validating labels.yml: {e}")
         errors += 1
@@ -267,44 +226,34 @@ def validate_issue_templates(repo_root: str = REPO_ROOT):
 
 def validate_agent_skills(repo_root: str = REPO_ROOT):
     log("4. Validating Agent Skills")
-    upstream_dir = os.path.join(repo_root, "upstream")
-    skill_dirs = [
-        os.path.join(repo_root, ".agents", "skills"),
-        os.path.join(upstream_dir, ".agents", "skills"),
-    ]
+    s_dir = os.path.join(repo_root, ".agents", "skills")
     errors = 0
     expected_skills = ["code-review", "documentation", "repo-navigation", "testing"]
 
-    for s_dir in skill_dirs:
-        for skill in expected_skills:
-            skill_md = os.path.join(s_dir, skill, "SKILL.md")
-            rel = os.path.relpath(skill_md, repo_root)
-            if not os.path.isfile(skill_md):
-                print(f"  [FAIL] Missing skill file: {rel}")
-                errors += 1
-                continue
-            try:
-                fm = parse_frontmatter(skill_md)
-            except Exception as e:
-                print(f"  [FAIL] Invalid frontmatter in skill {rel}: {e}")
-                errors += 1
-                continue
-            if not fm.get("name") or not fm.get("description"):
-                print(f"  [FAIL] Incomplete frontmatter ('name'/'description') in skill {rel}")
-                errors += 1
-            else:
-                print(f"  [OK] Valid agent skill: {rel}")
+    for skill in expected_skills:
+        skill_md = os.path.join(s_dir, skill, "SKILL.md")
+        rel = os.path.relpath(skill_md, repo_root)
+        if not os.path.isfile(skill_md):
+            print(f"  [FAIL] Missing skill file: {rel}")
+            errors += 1
+            continue
+        try:
+            fm = parse_frontmatter(skill_md)
+        except Exception as e:
+            print(f"  [FAIL] Invalid frontmatter in skill {rel}: {e}")
+            errors += 1
+            continue
+        if not fm.get("name") or not fm.get("description"):
+            print(f"  [FAIL] Incomplete frontmatter ('name'/'description') in skill {rel}")
+            errors += 1
+        else:
+            print(f"  [OK] Valid agent skill: {rel}")
     return errors == 0
 
 
 def validate_shell_scripts(repo_root: str = REPO_ROOT):
     log("5. Validating Shell Scripts")
-    upstream_dir = os.path.join(repo_root, "upstream")
-    scripts = [
-        os.path.join(repo_root, "scripts", "sync-labels.sh"),
-        os.path.join(repo_root, "scripts", "sync-upstream.sh"),
-        os.path.join(upstream_dir, "scripts", "sync-labels.sh"),
-    ]
+    scripts = [os.path.join(repo_root, "scripts", "sync-labels.sh")]
     errors = 0
     for s in scripts:
         rel = os.path.relpath(s, repo_root)
@@ -364,38 +313,6 @@ def validate_markdown_links(repo_root: str = REPO_ROOT):
     return errors == 0
 
 
-def validate_shared_file_parity(repo_root: str = REPO_ROOT):
-    """Verifies exact content equality for unbranded shared files between root and upstream/."""
-    log("7. Verifying Identical Shared Files (Root vs. upstream/)")
-    upstream_dir = os.path.join(repo_root, "upstream")
-    errors = 0
-    for rel_path in IDENTICAL_SHARED_FILES:
-        root_file = os.path.join(repo_root, rel_path)
-        upstream_file = os.path.join(upstream_dir, rel_path)
-        if not os.path.isfile(root_file) or not os.path.isfile(upstream_file):
-            print(f"  [FAIL] Missing shared file for parity check: {rel_path}")
-            errors += 1
-            continue
-        with open(root_file, "rb") as rf, open(upstream_file, "rb") as uf:
-            if rf.read() != uf.read():
-                print(f"  [FAIL] Drift detected in identical shared file: {rel_path} != upstream/{rel_path}")
-                errors += 1
-            else:
-                print(f"  [OK] Exact parity verified: {rel_path}")
-    return errors == 0
-
-
-def validate_upstream_checks(repo_root: str = REPO_ROOT):
-    log("8. Running Upstream File-Presence & Identifier Checks")
-    script = os.path.join(repo_root, "scripts", "sync-upstream.sh")
-    res = subprocess.run(["bash", script, "--check"], capture_output=True, text=True)
-    print(res.stdout)
-    if res.returncode != 0:
-        print(res.stderr)
-        return False
-    return True
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Run repository template static checks.")
     parser.add_argument(
@@ -414,8 +331,6 @@ def main(argv=None):
     success &= validate_agent_skills(repo_root)
     success &= validate_shell_scripts(repo_root)
     success &= validate_markdown_links(repo_root)
-    success &= validate_shared_file_parity(repo_root)
-    success &= validate_upstream_checks(repo_root)
 
     log("Validation Summary")
     if success:

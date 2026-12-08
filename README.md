@@ -16,13 +16,11 @@ Standard repository baseline for software projects maintained by the [Blowhorn A
   - CodeQL security analysis (optional): [`.github/workflows/codeql-analysis.yml`](.github/workflows/codeql-analysis.yml)
   - Slack notifications (optional): [`.github/workflows/slack.yml`](.github/workflows/slack.yml)
   - Multi-architecture container build (optional, manual dispatch): [`.github/workflows/multi-platform.yml`](.github/workflows/multi-platform.yml)
-- **Repository Validation & Tests**: Static checks in [`scripts/validate.py`](scripts/validate.py), upstream checks in [`scripts/sync-upstream.sh`](scripts/sync-upstream.sh), unit tests in [`tests/test_validation.py`](tests/test_validation.py), and CI validation in [`.github/workflows/template-validation.yml`](.github/workflows/template-validation.yml).
-- **Organization-Neutral Upstream Variant**: Generic copy of the template in [`upstream/`](upstream/) with Blowhorn-specific branding, URLs, and emails replaced by placeholders for upstream open-source contributions or adoption outside Blowhorn AI (see [UPSTREAMING.md](UPSTREAMING.md)). Derived Blowhorn repositories can delete `upstream/` after initialization.
+- **Repository Validation & Tests**: Static checks in [`scripts/validate.py`](scripts/validate.py), unit tests in [`tests/test_validation.py`](tests/test_validation.py), and CI validation in [`.github/workflows/template-validation.yml`](.github/workflows/template-validation.yml).
 - **Agent Ergonomics & Skills**: Repository guidance in [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), and reusable skills in [`.agents/skills/`](.agents/skills/).
 - **Governance & Policy Documentation**:
   - [Workflow Policy & Architecture](docs/workflow-policy.md)
   - [Issue Templates & Labels Taxonomy](docs/templates-and-labels.md)
-  - [Upstreaming & Synchronization Guide](UPSTREAMING.md)
 
 ---
 
@@ -45,7 +43,7 @@ Standard repository baseline for software projects maintained by the [Blowhorn A
 
 ## Repository Setup Checklist
 
-- [ ] Remove template-maintenance files (`upstream/`, `UPSTREAMING.md`, `IMPLEMENTATION_PLAN.md`, `scripts/sync-upstream.sh`, `scripts/validate.py`, `tests/`, and `.github/workflows/template-validation.yml`) if initializing a standalone project repository.
+- [ ] Remove template-maintenance files (`IMPLEMENTATION_PLAN.md`, `scripts/validate.py`, `tests/`, and `.github/workflows/template-validation.yml`) if initializing a standalone project repository.
 - [ ] Update project title and description in `README.md`.
 - [ ] Configure `AGENTS.md` build and test verification commands.
 - [ ] Run `bash scripts/sync-labels.sh` to populate labels.
