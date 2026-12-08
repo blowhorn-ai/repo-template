@@ -6,20 +6,57 @@ on:
 
 permissions:
   issues: write
-  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
 
 jobs:
   comment:
-    name: Post Label Guidance
+    # Run automatically on the template repository (opt out with ENABLE_TRIAGE=false).
+    # Downstream repositories opt in via ENABLE_TRIAGE=true.
+    if: >-
+      github.event.issue.state == 'open' &&
+      (github.event.label.name == 'help wanted' || github.event.label.name == 'good first issue') &&
+      ((github.event.repository.is_template == true && vars.ENABLE_TRIAGE != 'false') || vars.ENABLE_TRIAGE == 'true')
+    name: Invite contributors
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - name: Checkout Default Branch Configuration
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.repository.default_branch }}
+      - name: Invite contributors
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          LABEL: ${{ github.event.label.name }}
+        run: |
+          set -euo pipefail
+          case "$LABEL" in
+            "help wanted")
+              marker="<!-- blowhorn-label-commenter:help-wanted -->"
+              intro=$(cat <<'EOF'
+          Help is welcome on this issue. Check the assignee and share your approach here before starting. See `CONTRIBUTING.md` in this repository for setup and pull request guidelines.
+          EOF
+              )
+              ;;
+            "good first issue")
+              marker="<!-- blowhorn-label-commenter:good-first-issue -->"
+              intro=$(cat <<'EOF'
+          New contributors are welcome here. Read `CONTRIBUTING.md` in this repository to get started, and ask any setup questions in this thread.
+          EOF
+              )
+              ;;
+            *)
+              exit 0
+              ;;
+          esac
+          message=$(printf '%s\n\n%s' "$intro" "$marker")
 
-      - name: Execute Label Commenter
-        uses: peaceiris/actions-label-commenter@v1.10.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          config_file: ".github/label-commenter-config.yml"
+          # Verify only comments authored by github-actions[bot] so user comments cannot forge the marker.
+          if gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${NUMBER}/comments?per_page=100" \
+            | jq -es --arg marker "$marker" 'add // [] | any(.[]; (.user.login // "") == "github-actions[bot]" and ((.body // "") | contains($marker)))' \
+            >/dev/null; then
+            echo "Guidance comment already present for '$LABEL' on issue #$NUMBER; skipping duplicate."
+            exit 0
+          fi
+
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$message"

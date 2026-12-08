@@ -10,19 +10,15 @@ categories:
       - "kind/bug"
   - title: "📝 Documentation"
     labels:
-      - "kind/documentation"
       - "area/docs"
-  - title: "🛠 Maintenance & CI"
+  - title: "🧰 Maintenance, CI & Tests"
     labels:
       - "kind/chore"
-      - "kind/refactor"
-      - "kind/test"
       - "area/ci"
-      - "area/infra"
-      - "area/build"
-  - title: "🔒 Security"
+      - "area/tests"
+  - title: "📦 Dependencies"
     labels:
-      - "area/security"
+      - "pr/dependencies"
 change-template: "- $TITLE (#$NUMBER) @$AUTHOR"
 template: |
   ## What's Changed

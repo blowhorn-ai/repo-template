@@ -2,23 +2,32 @@ name: Release Drafter
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: ["main", "master"]
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   update_release_draft:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (
+        (github.event.repository.is_template == true && vars.ENABLE_RELEASE_DRAFTS != 'false') ||
+        vars.ENABLE_RELEASE_DRAFTS == 'true' ||
+        github.event_name == 'workflow_dispatch'
+      )
     name: Draft Release Notes
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Update Release Draft
-        uses: release-drafter/release-drafter@v6
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         with:
           config-name: release-drafter.yml
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ github.token }}

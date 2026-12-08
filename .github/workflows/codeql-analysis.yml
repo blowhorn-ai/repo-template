@@ -4,19 +4,35 @@ on:
   push:
     branches: ["main", "master"]
   pull_request:
-    branches: ["main", "master"]
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "23 6 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
   security-events: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
+    # Run automatically on blowhorn-ai/repo-template (including weekly schedule runs, which do not
+    # populate github.event.repository), on manual workflow_dispatch, or when downstream projects opt in.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        vars.ENABLE_CODEQL != 'false' &&
+        (
+          vars.ENABLE_CODEQL == 'true' ||
+          github.event.repository.is_template == true ||
+          (github.event_name == 'schedule' && github.repository == 'blowhorn-ai/repo-template')
+        )
+      )
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -26,18 +42,20 @@ jobs:
         language: ["python"]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           languages: ${{ matrix.language }}
-
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v3
+          # Python is interpreted and needs no build step; compiled languages should use
+          # 'autobuild' or 'manual' with explicit build steps.
+          build-mode: none
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           category: "/language:${{ matrix.language }}"
           upload: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'never' || 'always' }}

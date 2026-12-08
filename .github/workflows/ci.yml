@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    branches: ["main", "master"]
   push:
     branches: ["main", "master"]
   workflow_dispatch:
@@ -10,27 +9,35 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  # Base verification job.
-  # When creating a new project from this template:
-  # 1. Update the setup step (e.g. actions/setup-node, actions/setup-python, actions/setup-go).
-  # 2. Add dependency caching and installation.
-  # 3. Add linting, formatting checks, and unit tests.
-  # 4. Ensure required status checks match the job names configured here.
-  # 5. The workflow supports both 'main' and 'master' default branch conventions.
   verify:
     name: Repository Verification
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Template CI Guidance
+      - name: Check repository documentation
         run: |
-          echo "================================================================="
-          echo "Blowhorn AI Repository Template: CI Baseline"
-          echo "================================================================="
-          echo "Configure this workflow for your repository's specific toolchain."
-          echo "Primary branches supported: main, master."
-          echo "See docs/workflow-policy.md for recommendations and matrix examples."
-          echo "================================================================="
+          set -euo pipefail
+          failed=0
+          for file in README.md CONTRIBUTING.md SECURITY.md LICENSE; do
+            if [ ! -f "$file" ]; then
+              echo "::error file=$file::Missing required file: $file"
+              failed=1
+            elif [ ! -s "$file" ]; then
+              echo "::error file=$file::Required file is empty: $file"
+              failed=1
+            elif ! grep -q '[^[:space:]]' "$file"; then
+              echo "::error file=$file::Required file contains only whitespace: $file"
+              failed=1
+            fi
+          done
+          exit "$failed"
