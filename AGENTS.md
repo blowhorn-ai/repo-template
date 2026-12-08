@@ -14,7 +14,6 @@ This document defines repository conventions, development rules, and verificatio
 When maintaining this template repository itself, run:
 
 - **Static Validation**: `python3 scripts/validate.py`
-- **Upstream Template Checks**: `bash scripts/sync-upstream.sh --check`
 - **Label Sync Preview**: `bash scripts/sync-labels.sh --dry-run`
 - **Validation Unit Tests**: `python3 -m unittest discover -s tests -v`
 
