@@ -18,8 +18,9 @@ concurrency:
 
 jobs:
   analyze:
-    # Run automatically on blowhorn-ai/repo-template (including weekly schedule runs, which do not
-    # populate github.event.repository), on manual workflow_dispatch, or when downstream projects opt in.
+    # Run automatically on blowhorn-ai/repo-template (including weekly schedule runs, where
+    # docs.github.com does not guarantee webhook repository metadata), on manual
+    # workflow_dispatch, or when downstream projects opt in.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (
