@@ -1,0 +1,46 @@
+name: CI and Automation
+description: Report a workflow failure or propose an automation improvement.
+title: "[CI]: "
+labels: ["area/ci"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Affected Workflow, Script, or Automation
+      description: Name the workflow file, script, or tooling involved.
+      placeholder: "Example: .github/workflows/ci.yml or Makefile"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Current Problem
+      description: Describe what is failing, noisy, or missing in the current CI/automation setup.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: Describe the intended behavior or automation improvement.
+    validations:
+      required: true
+
+  - type: input
+    id: run-url
+    attributes:
+      label: Workflow Run URL
+      description: Optional link to a failing or relevant GitHub Actions run.
+      placeholder: "https://github.com/<owner>/<repo>/actions/runs/<id>"
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Reproduction Details
+      description: Optional logs, permission notes, or reproduction details. Do not paste credentials, tokens, or private data.
+    validations:
+      required: false

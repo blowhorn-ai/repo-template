@@ -6,57 +6,102 @@ on:
   watch:
     types: [started]
 
-permissions:
-  contents: read
-  issues: read
+permissions: {}
 
 jobs:
   notify:
+    if: >-
+      vars.SLACK_CHANNEL != '' &&
+      (
+        github.event_name == 'watch' ||
+        (github.event_name == 'issues' && github.event.action == 'opened') ||
+        (
+          github.event_name == 'issues' &&
+          github.event.action == 'labeled' &&
+          github.event.issue.state == 'open' &&
+          (
+            github.event.label.name == 'good first issue' ||
+            github.event.label.name == 'first-timers-only' ||
+            github.event.label.name == 'help wanted'
+          )
+        )
+      )
     name: Notify Slack
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - name: Validate Slack Configuration
-        id: check_token
+      - name: Send Slack notification
         env:
-          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-        run: |
-          if [ -z "$SLACK_BOT_TOKEN" ]; then
-            echo "SLACK_BOT_TOKEN secret is not set; skipping Slack notifications."
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Send Slack Notification
-        if: steps.check_token.outputs.configured == 'true'
-        env:
-          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-          SLACK_CHANNEL: ${{ vars.SLACK_CHANNEL || 'general' }}
-          EVENT_NAME: ${{ github.event_name }}
+          TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          CHANNEL: ${{ vars.SLACK_CHANNEL }}
+          EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
-          LABEL_NAME: ${{ github.event.label.name }}
           ACTOR: ${{ github.actor }}
           REPO: ${{ github.repository }}
+          LABEL: ${{ github.event.label.name }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_URL: ${{ github.event.issue.html_url }}
+          TARGET_URL: ${{ github.event.issue.html_url || github.event.repository.html_url }}
         run: |
-          if [ "${EVENT_NAME}" = "issues" ] && [ "${ACTION}" = "labeled" ]; then
-            MESSAGE="🏷️ *Issue Labeled (${LABEL_NAME}) in ${REPO}*\n>*${ISSUE_TITLE}*\n>Labeled by @${ACTOR} • <${ISSUE_URL}|View Issue>"
-          elif [ "${EVENT_NAME}" = "issues" ]; then
-            MESSAGE="📝 *New Issue in ${REPO}*\n>*${ISSUE_TITLE}*\n>Opened by @${ACTOR} • <${ISSUE_URL}|View Issue>"
-          else
-            MESSAGE="⭐ *New Star on ${REPO}*\n>Starred by @${ACTOR}!"
+          set -euo pipefail
+          if [[ -z "${TOKEN}" ]]; then
+            echo "SLACK_BOT_TOKEN secret is not set; skipping Slack notification."
+            exit 0
           fi
 
-          RESPONSE=$(curl -s -X POST https://slack.com/api/chat.postMessage \
-            -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" \
-            -H "Content-type: application/json; charset=utf-8" \
-            --data "$(jq -n --arg ch "${SLACK_CHANNEL}" --arg txt "${MESSAGE}" '{channel: $ch, text: $txt}')")
+          payload=$(jq -n \
+            --arg channel "$CHANNEL" \
+            --arg event "$EVENT" \
+            --arg action "$ACTION" \
+            --arg actor "$ACTOR" \
+            --arg repo "$REPO" \
+            --arg label "$LABEL" \
+            --arg title "$ISSUE_TITLE" \
+            --arg url "$TARGET_URL" \
+            'def clean: tostring | gsub("[\\r\\n\\t]+"; " ") | gsub("<"; "\u2039") | gsub(">"; "\u203a") | gsub("(?i)@(?<m>channel|here|everyone)"; "@\u200b\(.m)");
+             (
+               if $event == "watch" then
+                 "Starred " + $repo + " by @" + ($actor | clean) + " — " + $url
+               elif $event == "issues" and $action == "labeled" then
+                 "Issue labeled [" + ($label | clean) + "] in " + $repo + " by @" + ($actor | clean) + ": " + ($title | clean) + " — " + $url
+               else
+                 "New issue in " + $repo + " by @" + ($actor | clean) + ": " + ($title | clean) + " — " + $url
+               end
+             ) as $text
+             | {channel: $channel, text: $text, mrkdwn: false, link_names: false, unfurl_links: false, unfurl_media: false}')
 
-          OK=$(echo "${RESPONSE}" | jq -r '.ok // false')
-          if [ "${OK}" != "true" ]; then
-            ERR=$(echo "${RESPONSE}" | jq -r '.error // "unknown error"')
-            echo "Warning: Slack notification failed with error: ${ERR}"
-          else
-            echo "Slack notification sent successfully to #${SLACK_CHANNEL}."
+          resp_file="$(mktemp)"
+          trap 'rm -f "$resp_file"' EXIT
+
+          set +e
+          http_code=$(curl --silent --show-error --connect-timeout 10 --max-time 20 \
+            --output "$resp_file" --write-out '%{http_code}' \
+            -X POST \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            --data "$payload" \
+            'https://slack.com/api/chat.postMessage')
+          curl_status=$?
+          set -e
+
+          if [[ "$curl_status" -ne 0 ]]; then
+            echo "::warning::Slack notification request failed (curl exit ${curl_status}); continuing without failing workflow."
+            exit 0
           fi
+
+          if [[ ! "$http_code" =~ ^[0-9]{3}$ || "$http_code" -lt 200 || "$http_code" -ge 300 ]]; then
+            echo "::warning::Slack API returned HTTP ${http_code}; continuing without failing workflow."
+            exit 0
+          fi
+
+          if ! ok=$(jq -r 'if type == "object" and (.ok | type == "boolean") then .ok else "invalid" end' "$resp_file" 2>/dev/null); then
+            echo "::warning::Slack API returned malformed JSON (HTTP ${http_code}); continuing without failing workflow."
+            exit 0
+          fi
+
+          if [[ "$ok" != "true" ]]; then
+            err=$(jq -r 'if type == "object" and (.error | type == "string") then .error else "unknown_error" end' "$resp_file" 2>/dev/null || echo "unknown_error")
+            echo "::warning::Slack notification rejected (${err}); continuing without failing workflow."
+            exit 0
+          fi
+
+          echo "Slack notification sent for ${EVENT} (${ACTION})."

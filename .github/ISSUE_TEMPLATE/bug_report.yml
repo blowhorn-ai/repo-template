@@ -1,0 +1,72 @@
+name: Bug Report
+description: Report a reproducible bug or unexpected error.
+title: "[Bug]: "
+labels: ["kind/bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Please do not report security vulnerabilities in public issues. Follow `SECURITY.md`
+        (`security@blowhorn.ai`) to report vulnerabilities privately.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Summary
+      description: Briefly describe what went wrong.
+      placeholder: Concise description of the bug or failure.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Provide clear steps so maintainers can reproduce the issue.
+      placeholder: |
+        1. Run '...'
+        2. Trigger '...'
+        3. Observe error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: Describe what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: Describe what actually happened, including any exit codes or error states.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment or Version
+      description: Optional OS, architecture, runtime, tool, or commit/version details when relevant.
+      placeholder: "Example: macOS 15 arm64, Python 3.11, v1.2.0"
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs
+      description: Optional error output or logs. Remove any credentials, tokens, API keys, or personal information before posting.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Screenshots or Additional Context
+      description: Optional screenshots, links, or supporting details.
+    validations:
+      required: false

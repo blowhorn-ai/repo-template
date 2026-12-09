@@ -8,14 +8,23 @@ permissions:
   contents: read
   pull-requests: write
 
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   label:
-    name: Apply Area and Component Labels
+    # Run automatically on the template repository (where template labels already exist).
+    # Downstream repositories opt in via ENABLE_TRIAGE=true after seeding labels so
+    # actions/labeler does not auto-create unstyled labels via GitHub's labels API.
+    if: (github.event.repository.is_template == true && vars.ENABLE_TRIAGE != 'false') || vars.ENABLE_TRIAGE == 'true'
+    name: Apply path labels
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Label Pull Request
-        uses: actions/labeler@v5
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
-          sync-labels: true
+          sync-labels: false
           configuration-path: ".github/labeler.yml"

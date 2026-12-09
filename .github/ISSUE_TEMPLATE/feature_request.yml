@@ -1,0 +1,44 @@
+name: Feature Request
+description: Propose a new feature or user-facing improvement.
+title: "[Feature]: "
+labels: ["kind/enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: Describe the problem, workflow friction, or user need motivating this request.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Improvement
+      description: Describe the capability or user-facing behavior you would like added.
+    validations:
+      required: true
+
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Expected Benefit
+      description: Explain who benefits from this improvement and what becomes easier or safer.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Optional alternative approaches or workarounds you considered.
+    validations:
+      required: false
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Acceptance Criteria or Examples
+      description: Optional observable outcomes, usage examples, or design mockups.
+    validations:
+      required: false

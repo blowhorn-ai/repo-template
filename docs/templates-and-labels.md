@@ -1,110 +1,52 @@
-# Issue Templates & Labels Taxonomy
+# Issue Templates and Labels Policy
 
-This document provides a comprehensive accounting of all issue labels, issue templates, and triage configurations implemented in the Blowhorn AI repository template, along with explicit rationale for conventions adopted from or intentionally excluded from Layer5 and Meshery.
+This guide covers issue intake, pull request prompts, and label ownership in `repo-template` and generated projects.
 
----
+## 1. Issue Forms, Chooser Config, and Pull Request Template
 
-## 1. Issue Templates
+Structured YAML issue forms live in [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/), and pull requests use [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md). Legacy Markdown forms were replaced with YAML Issue Forms (`.yml`) so GitHub validates required fields without leftover HTML comment boilerplate—completing across all four default categories the YAML migration started selectively in [`blowhorn-ai/blowhorn-site`](https://github.com/blowhorn-ai/blowhorn-site/tree/master/.github/ISSUE_TEMPLATE) (`bug_report.yml`, `website.yml`, alongside Markdown forms for other categories).
 
-All issue templates are stored under `.github/ISSUE_TEMPLATE/` and configured via `config.yml`.
+| Form | Default Label | Key Fields |
+| --- | --- | --- |
+| [`bug_report.yml`](../.github/ISSUE_TEMPLATE/bug_report.yml) | `kind/bug` | Private security notice, summary, reproduction steps, expected/actual behavior, plus optional environment, redacted logs, and context. |
+| [`feature_request.yml`](../.github/ISSUE_TEMPLATE/feature_request.yml) | `kind/enhancement` | Problem/use case, proposed improvement, expected benefit, plus optional alternatives and acceptance criteria. |
+| [`documentation.yml`](../.github/ISSUE_TEMPLATE/documentation.yml) | `area/docs` | Affected page/file, current gap, expected improvement, plus optional screenshots or proposed wording. |
+| [`ci.yml`](../.github/ISSUE_TEMPLATE/ci.yml) | `area/ci` | Affected workflow/script, current problem, expected behavior, plus optional run URL and redacted logs. |
 
-### Implemented Templates
+### Template and Chooser Design Decisions
 
-| Template | File | Default Labels | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Bug Report** | `bug_report.md` | `['kind/bug', 'help wanted']` | Captures defect reports with reproduction steps, environment specifications, and error logs. |
-| **Feature Request** | `feature_request.md` | `['kind/enhancement', 'help wanted']` | Gathers structured proposals for new functionality, user experience improvements, and acceptance criteria. |
-| **Documentation** | `documentation.md` | `['area/docs', 'help wanted']` | Tracks documentation gaps, corrections, or structural guide updates. |
-| **CI / DevOps** | `ci.md` | `['area/ci', 'help wanted']` | Manages tasks related to GitHub Actions, build scripts, toolchain upgrades, and release automation. |
+- **No automatic `help wanted` or `good first issue`**: Forms apply only `kind/bug`, `kind/enhancement`, `area/docs`, or `area/ci`. Maintainers add onboarding labels only after triaging scope and assignee status so [`label-commenter.yml`](../.github/workflows/label-commenter.yml) does not fire on unvetted reports.
+- **HTTPS chooser `contact_links` ([`config.yml`](../.github/ISSUE_TEMPLATE/config.yml))**: Blank issues are disabled (`blank_issues_enabled: false`). Because GitHub's template chooser rejects `mailto:` links, `config.yml` points to [Layer5 Community Slack](https://slack.layer5.io), [Blowhorn Support](https://blowhorn.ai/support/), and this repository's [Security Policy](https://github.com/blowhorn-ai/repo-template/security/policy) (which generated repositories must update to their own `SECURITY.md` URL). Neither GitHub Discussions nor native Private Vulnerability Reporting is assumed enabled.
+- **Excluded project-specific templates**: Domain templates (`models.md`, `playground.md`, `mesheryctl_bug.md`, etc.) are omitted; new repositories add project-specific forms only for components they own.
+- **Concise PR template ([`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md))**: Covers Summary, Related Issue, Verification and Testing, optional Screenshots/Recordings, optional Configuration and Permissions, and a 3-item review/DCO checklist matching [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-### Issue Form Configuration (`config.yml`)
-- **`blank_issues_enabled: false`**: Blank issues are explicitly disabled. Contributors must select an appropriate issue template to ensure consistent context and actionable details.
-- **`contact_links`**:
-  - `Email Support`: Routes general queries and non-bug support to `support@blowhorn.ai`.
-  - `Security Vulnerability`: Directs private vulnerability disclosures to `security@blowhorn.ai` instead of public issues.
-  - `Community Discussions`: Points to GitHub Discussions for open questions, design brainstorms, and community conversations.
+## 2. Label Ownership and Configuration Strategy
 
-### Intentionally Excluded Issue Templates (from Meshery/Layer5)
+### Authoritative Labels vs. Template Inheritance
 
-| Template | Upstream Origin | Status | Rationale for Exclusion |
-| :--- | :--- | :--- | :--- |
-| `models.md` | Meshery | **Excluded** | Specific to Meshery cloud architecture models and design catalog generation. Unrelated to general Blowhorn projects. |
-| `playground.md` | Meshery | **Excluded** | Dedicated to the hosted Meshery interactive playground environment. |
-| `mesheryctl_bug.md` | Meshery | **Excluded** | Tailored specifically to the `mesheryctl` CLI binary. Blowhorn CLI projects use `bug_report.md` with label `component/cli`. |
-| `meshery-ui_bug.md` | Meshery | **Excluded** | Tailored to Meshery's Next.js/Cypress frontend. Blowhorn projects use `bug_report.md` with label `component/ui`. |
-| `meshery-extensions_bug.md` | Meshery | **Excluded** | Pertains to Meshery proprietary remote provider extensions. |
-| `question.md` | Layer5 | **Adapted** | Replaced with GitHub Discussions link and `support@blowhorn.ai` contact link in `config.yml` to keep the issue tracker focused on actionable work. |
+- **Organization-provisioned labels are authoritative**: `repo-template` does not include `.github/labels.yml` or `scripts/sync-labels.sh` so templates neither duplicate an org-managed label catalog nor overwrite existing label colors and descriptions.
+- **Use this template does not copy labels**: Creating a repository from `repo-template` leaves it with GitHub's built-in defaults (`bug`, `enhancement`, `documentation`, etc.) unless organization-level provisioning or manual seeding runs separately.
+- **Excluded unprovisioned labels**: Because labels such as `area/security`, `kind/documentation`, `first-timers-only`, and `status/in-progress` are not consistently provisioned across existing Blowhorn repositories (`blowhorn-mcp`, for example, uses GitHub defaults instead of `kind/*` or `area/docs`), template configs avoid referencing them.
+- **GitHub schema vs. template conventions**: In [`scripts/validate.py`](../scripts/validate.py), GitHub form/chooser requirements (invalid `type`, missing `description`/`id`/`attributes`, duplicate `id`, non-`http(s)` chooser `url`, duplicate YAML keys) fail under `[GitHub schema]`, while template defaults (expected form filenames, non-empty `labels`, `blank_issues_enabled: false`, no legacy `.md` duplicates alongside `.yml`) fail under `[Template convention]` so downstream adopters can adapt or retire them.
 
----
+### Reference-Only Label Consumers
 
-## 2. Issue Labels
+- **Issue forms**: Apply `kind/bug`, `kind/enhancement`, `area/docs`, or `area/ci`.
+- **PR path labeler ([`.github/labeler.yml`](../.github/labeler.yml))**: Matches `area/docs` (`docs/**`, `**/*.md`, `.agents/skills/**`), `area/ci` (workflows, Dependabot/labeler/release-drafter configs, `scripts/**`, `Makefile`, `requirements-dev.txt`), and `area/tests` (`tests/**`, `**/test_*.py`, `**/*_test.py`) with `sync-labels: false` so manual labels stay intact.
+- **Release Drafter ([`.github/release-drafter.yml`](../.github/release-drafter.yml))**: Groups `kind/feature`/`kind/enhancement`, `kind/bug`, `area/docs`, `kind/chore`/`area/ci`/`area/tests`, and `pr/dependencies` under `v$NEXT_PATCH_VERSION` while keeping uncategorized PRs visible.
+- **Community automation**: [`label-commenter.yml`](../.github/workflows/label-commenter.yml) and [`slack.yml`](../.github/workflows/slack.yml) respond only to `help wanted` and `good first issue` (`slack.yml` also permits `first-timers-only` if added by an adopting repository).
 
-The canonical label taxonomy is defined in `.github/labels.yml` and synchronized via `scripts/sync-labels.sh`.
+## 3. Verifying Labels Read-Only in New Repositories
 
-### Implemented Labels Taxonomy
+Before enabling `ENABLE_TRIAGE=true` or `ENABLE_RELEASE_DRAFTS=true` on a new repository, check which referenced labels exist without modifying GitHub state:
 
-#### A. Kinds (`kind/*`)
-Indicates the nature of the issue or pull request:
-- `kind/bug` (`#d73a4a`): Something is not working as expected.
-- `kind/enhancement` (`#a2eeef`): Improve existing functionality or UX.
-- `kind/feature` (`#0e8a16`): New functionality or capability.
-- `kind/chore` (`#ededed`): Maintenance, dependency updates, or housekeeping.
-- `kind/documentation` (`#0075ca`): Improvements or additions to documentation.
-- `kind/refactor` (`#d4c5f9`): Code refactoring without behavioral changes.
-- `kind/test` (`#bfdadc`): Adding or improving test suites.
-
-#### B. Functional Areas (`area/*`)
-Indicates the technical subsystem involved:
-- `area/ci` (`#5319e7`): Build, test, continuous integration, or automation.
-- `area/docs` (`#0075ca`): Documentation guides, READMEs, or references.
-- `area/security` (`#ee0701`): Security fixes, vulnerability reports, or audits.
-- `area/infra` (`#1d76db`): Infrastructure, deployment, or hosting.
-- `area/build` (`#bfdadc`): Build system, compilation, and package configuration.
-
-#### C. Components (`component/*`)
-Identifies the repository component affected:
-- `component/ui` (`#1d76db`): User interface, frontend, and presentation layers.
-- `component/backend` (`#5319e7`): Backend services, APIs, and business logic.
-- `component/cli` (`#0052cc`): Command-line tools and utilities.
-- `component/api` (`#0e8a16`): Public and private API interfaces.
-
-#### D. Technology Stack Presets (`language/*` & `framework/*`)
-Provides standard language and framework presets across repositories. Projects adopt only the labels matching their active stack:
-- `language/javascript` (`#f1e05a`): JavaScript codebase, modules, or dependencies.
-- `language/typescript` (`#3178c6`): TypeScript types, compilation, or modules.
-- `language/python` (`#3572a5`): Python codebase, packages, or scripts.
-- `language/go` (`#00add8`): Go codebase, packages, or services.
-- `language/rust` (`#dea584`): Rust codebase, crates, or performance modules.
-- `framework/react` (`#61dafb`): React UI components, state management, or hooks.
-- `framework/node` (`#339933`): Node.js server runtime, worker threads, or APIs.
-
-*Rationale on technology labels*: While core issue kinds and areas are universal, technology labels differ by repository. The template ships standard presets for the primary languages and frameworks in use across Blowhorn AI. Repository maintainers may keep the relevant presets and prune unused languages during repository initialization. Domain-specific legacy labels (such as Layer5's `framework/jekyll` or Meshery's `area/models`) are intentionally omitted.
-
-#### E. Status (`status/*`)
-Reflects triage and workflow state:
-- `status/accepted` (`#0e8a16`): Issue triaged and accepted for implementation.
-- `status/in-progress` (`#fbca04`): Work is actively ongoing.
-- `status/blocked` (`#e11d21`): Blocked on external dependency or decision.
-- `status/stale` (`#ededed`): No recent activity or contributor response.
-- `status/duplicate` (`#cfd3d7`): Duplicate of another issue or pull request.
-- `status/wontfix` (`#ffffff`): Will not be implemented or resolved.
-
-#### F. Community & Onboarding
-Encourages community engagement and signals accessible tasks:
-- `help wanted` (`#008672`): Extra attention is welcome from community contributors.
-- `good first issue` (`#7057ff`): Well-scoped task suitable for new contributors.
-- `first-timers-only` (`#fbca04`): Reserved specifically for first-time open source contributors.
-
----
-
-## 3. Label Synchronization
-
-To sync these canonical labels to a newly created repository:
 ```bash
-# Preview changes without modifying repository settings:
-bash scripts/sync-labels.sh --dry-run
-
-# Apply labels using GitHub CLI:
-bash scripts/sync-labels.sh
+gh label list --limit 200 --json name --jq '.[].name' | sort > /tmp/repo-labels.txt
+comm -23 <(printf '%s\n' \
+  area/ci area/docs area/tests good\ first\ issue help\ wanted \
+  kind/bug kind/chore kind/enhancement kind/feature pr/dependencies | sort) /tmp/repo-labels.txt
 ```
-This ensures consistent label colors, descriptions, and naming across all Blowhorn AI repositories.
+
+1. Create any printed missing labels intentionally—or update `.github/labeler.yml`, `.github/ISSUE_TEMPLATE/*.yml`, and `.github/release-drafter.yml` to match the repository's own taxonomy—before enabling `ENABLE_TRIAGE=true`, because `actions/labeler@v7.0.0` auto-creates missing labels as unstyled gray labels.
+2. Adjust [`.github/labeler.yml`](../.github/labeler.yml) file globs to match the repository's language and test layout while preserving `sync-labels: false`.
+3. Confirm scope and assignee status before applying `help wanted` or `good first issue`, as both trigger guidance comments via [`label-commenter.yml`](../.github/workflows/label-commenter.yml).

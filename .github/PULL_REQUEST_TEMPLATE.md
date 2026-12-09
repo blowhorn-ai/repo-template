@@ -1,31 +1,27 @@
 ## Summary
-<!-- Briefly explain the rationale and context for this change. What problem does it solve? -->
+
+<!-- Briefly describe what changed and why. -->
 
 ## Related Issue
-<!-- Link the related issue(s) using GitHub keywords: Closes #123, Fixes #456 -->
-Closes #
 
-## Type of Change
-- [ ] 🐛 Bug fix (non-breaking change which fixes a defect)
-- [ ] 💡 New feature (non-breaking change which adds functionality)
-- [ ] 💥 Breaking change (fix or feature that causes existing functionality to change)
-- [ ] 📝 Documentation update
-- [ ] 🛠 Maintenance / CI / Automation / Refactoring
+<!-- Link a related issue (for example, Fixes #123), or remove this section if none applies. -->
 
-## Changes Made
-- 
+## Verification and Testing
 
-## Verification & Testing
-- [ ] Automated tests added or updated
-- [ ] Relevant checks run locally (specify commands and output below)
-- [ ] Documentation updated if applicable
+<!-- List the commands you ran, observed results, and any checks that still require hosted verification. -->
 
-### Test Evidence
-<!-- Provide test run outputs, command logs, or screenshots/recordings for UI changes -->
+## Screenshots or Recordings
 
-## Contributor Checklist
-- [ ] My code adheres to the repository's coding standards and style guidelines
-- [ ] I have performed a self-review of my code
-- [ ] I have added comments to complex code blocks where appropriate
-- [ ] My changes produce no new lint errors or build warnings
-- [ ] I have verified that no sensitive credentials, keys, or personal data are committed
+<!-- Add before/after screenshots or recordings for visual or UI changes; remove this section otherwise. -->
+
+## Configuration and Permissions
+
+<!-- Summarize any workflow permission, variable, secret, or setup changes; remove this section otherwise. -->
+
+## Review Checklist
+
+<!-- If AI assistance was used materially, note verification steps and limits above per CONTRIBUTING.md. -->
+
+- [ ] I reviewed the diff for unrelated changes and sensitive data.
+- [ ] I updated relevant tests and documentation.
+- [ ] I signed off commits with `git commit -s` (DCO).

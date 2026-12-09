@@ -1,52 +1,84 @@
-# Blowhorn AI Repository Template
+<div align="center">
+  <a href="https://blowhorn.ai/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/blowhorn-lockup-horizontal-on-dark.svg">
+      <img src=".github/readme/images/blowhorn-lockup-horizontal.svg" width="320" alt="Blowhorn AI">
+    </picture>
+  </a>
 
-Standard repository baseline for software projects maintained by the [Blowhorn AI](https://github.com/blowhorn-ai) organization.
+  <h1>Repository Template</h1>
 
-## Features Included
+  <p>A shared starting point for Blowhorn AI projects, with GitHub workflows, contributor guidelines, and AI coding agent support.</p>
 
-- **Canonical Issue Labels**: Unified taxonomy of `kind/*`, `area/*`, `component/*`, `status/*`, `language/*`, `framework/*`, and community labels defined in [`.github/labels.yml`](.github/labels.yml).
-- **Label Synchronization**: Helper script [`scripts/sync-labels.sh`](scripts/sync-labels.sh) to apply canonical labels to new repositories.
-- **Structured Issue Templates**: Bug reports, feature requests, documentation improvements, CI/DevOps tasks, and disabled blank issues via [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
-- **Standard Pull Request Template**: Comprehensive checklist and evidence requirements in [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md).
-- **GitHub Actions Workflows**:
-  - Baseline CI verification (supports `main` and `master`): [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
-  - Pull request labeler: [`.github/workflows/labeler.yml`](.github/workflows/labeler.yml)
-  - Label commenter: [`.github/workflows/label-commenter.yml`](.github/workflows/label-commenter.yml)
-  - Automated release drafter (supports `main` and `master`): [`.github/workflows/release-drafter.yml`](.github/workflows/release-drafter.yml)
-  - CodeQL security analysis (optional): [`.github/workflows/codeql-analysis.yml`](.github/workflows/codeql-analysis.yml)
-  - Slack notifications (optional): [`.github/workflows/slack.yml`](.github/workflows/slack.yml)
-  - Multi-architecture container build (optional, manual dispatch): [`.github/workflows/multi-platform.yml`](.github/workflows/multi-platform.yml)
-- **Repository Validation & Tests**: Static checks in [`scripts/validate.py`](scripts/validate.py), unit tests in [`tests/test_validation.py`](tests/test_validation.py), and CI validation in [`.github/workflows/template-validation.yml`](.github/workflows/template-validation.yml).
-- **Agent Ergonomics & Skills**: Repository guidance in [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), and reusable skills in [`.agents/skills/`](.agents/skills/).
-- **Governance & Policy Documentation**:
-  - [Workflow Policy & Architecture](docs/workflow-policy.md)
-  - [Issue Templates & Labels Taxonomy](docs/templates-and-labels.md)
+  <p>
+    <a href="#getting-started">Getting Started</a> &middot;
+    <a href="docs/setup.md">Setup Guide</a> &middot;
+    <a href="docs/workflow-policy.md">Workflow Policy</a> &middot;
+    <a href="CONTRIBUTING.md">Contributing</a> &middot;
+    <a href="SECURITY.md">Security</a>
+  </p>
+</div>
 
----
+## About This Template
 
-## Quickstart: Creating a New Repository from this Template
+This repository provides a consistent foundation of workflows, templates, and governance policies for Blowhorn AI projects. Use it to launch a new repository with shared defaults, or replace its branding and contact details when adapting it outside Blowhorn.
 
-1. Click **Use this template** on GitHub or clone this repository.
-2. Review and update project details in [`README.md`](README.md), [`AGENTS.md`](AGENTS.md), and [`CONTRIBUTING.md`](CONTRIBUTING.md).
-3. Synchronize repository labels:
-   ```bash
-   # Preview label sync:
-   bash scripts/sync-labels.sh --dry-run
+## Getting Started
 
-   # Apply labels using GitHub CLI:
-   bash scripts/sync-labels.sh
-   ```
-4. Configure Continuous Integration in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for your language toolchain (see [docs/workflow-policy.md](docs/workflow-policy.md)).
-5. (Optional) Configure Slack notifications by adding the `SLACK_BOT_TOKEN` secret in repository settings.
+1. On GitHub, select **Use this template** and create a new repository (default branch only).
+2. Clone the new repository.
+3. Run the verification check below before making changes.
+4. Follow the [setup guide](docs/setup.md) to customize project details, CI commands, and branding.
 
----
+### Verify the template
 
-## Repository Setup Checklist
+Requires Python 3 (CI runs on 3.11) and Make, with no GitHub credentials needed:
 
-- [ ] Remove template-maintenance files (`IMPLEMENTATION_PLAN.md`, `scripts/validate.py`, `tests/`, and `.github/workflows/template-validation.yml`) if initializing a standalone project repository.
-- [ ] Update project title and description in `README.md`.
-- [ ] Configure `AGENTS.md` build and test verification commands.
-- [ ] Run `bash scripts/sync-labels.sh` to populate labels.
-- [ ] Adapt `.github/workflows/ci.yml` and `.github/workflows/codeql-analysis.yml` for project dependencies and tests.
-- [ ] Review `.github/labeler.yml` path globs to match repository folder structure.
-- [ ] Set `SLACK_BOT_TOKEN` secret if Slack notifications are desired.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements-dev.txt
+make check
+```
+
+See [Local checks](CONTRIBUTING.md#local-checks) to run the checks without Make.
+
+## What's Included
+
+| Component | Purpose |
+| --- | --- |
+| [GitHub Actions](.github/workflows/) | CI, validation, and optional automation |
+| [Issue and PR Templates](.github/ISSUE_TEMPLATE/) | Consistent reporting and reviews |
+| [AI Coding Agents](AGENTS.md) | Shared instructions and reusable skills |
+| [Developer Tooling](Makefile) | Local setup and verification |
+| [Governance](CONTRIBUTING.md) | Contribution and community guidelines |
+| [Security](SECURITY.md) | Vulnerability reporting and security guidance |
+| [Dependency Updates](.github/dependabot.yml) | Automated dependency updates |
+
+## AI Coding Agents
+
+- [`AGENTS.md`](AGENTS.md): Canonical instructions, repository scope, and verification standards.
+- [`CLAUDE.md`](CLAUDE.md): Imports `@AGENTS.md` for Claude Code without duplicating guidance.
+- [`.agents/skills/`](.agents/skills/): Task-specific instructions loaded before matching work.
+
+Human review and commit sign-off are required for all agent-assisted changes. Update [`AGENTS.md`](AGENTS.md) with your project's commands after generating a new repository.
+
+## Join the Community
+
+<p>
+  <a href="https://slack.layer5.io"><img src=".github/readme/images/slack-mark.svg" width="24" height="24" align="absmiddle" alt="Slack"></a>
+  &nbsp;<a href="https://slack.layer5.io"><strong>Join Layer5 Slack</strong></a> to ask setup questions and connect with Blowhorn contributors.
+</p>
+
+- [Contributing](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security](SECURITY.md)
+- [Blowhorn Documentation](https://blowhorn.ai/docs/)
+
+## Maintaining This Template
+
+Update source files, documentation, and tests together, then run `make check` before opening a pull request. Existing projects can follow the [upgrade guide](docs/setup.md#review-template-updates) to port selected changes.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Replace the Blowhorn logos in [`.github/readme/images/`](.github/readme/images/) and community links if adapting this template outside Blowhorn AI.
