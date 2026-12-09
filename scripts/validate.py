@@ -53,10 +53,6 @@ UNTRUSTED_EXPR_CONTEXT_RE = re.compile(
     r")(?![A-Za-z0-9_-])",
     re.IGNORECASE,
 )
-UNTRUSTED_RUN_EXPR_RE = re.compile(
-    rf"\$\{{\{{(?:(?!\}}\}}).)*?{UNTRUSTED_EXPR_CONTEXT_RE.pattern}",
-    re.DOTALL | re.IGNORECASE,
-)
 TEMPLATE_REPO_SLUG = "blowhorn-ai/repo-template"
 
 
