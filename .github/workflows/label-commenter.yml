@@ -4,8 +4,7 @@ on:
   issues:
     types: [labeled]
 
-permissions:
-  issues: write
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-issue-${{ github.event.issue.number }}
@@ -22,6 +21,8 @@ jobs:
     name: Invite contributors
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    permissions:
+      issues: write
     steps:
       - name: Invite contributors
         env:

@@ -16,7 +16,7 @@ Canonical instructions for AI coding agents working in `blowhorn-ai/repo-templat
 | [`Makefile`](Makefile), [`requirements-dev.txt`](requirements-dev.txt) | Local verification entrypoint (`make check`) and pinned YAML parser |
 | [`.github/`](.github/) | Workflows, Dependabot, issue/PR templates, labeler, release-drafter, README assets |
 | [`docs/`](docs/) | Setup, workflow architecture/security, and issue/label guides |
-| [`scripts/`](scripts/), [`tests/`](tests/) | Template static validator (`validate.py`) and regression unit tests |
+| [`scripts/`](scripts/), [`tests/`](tests/) | Template static validator (`validate.py`), lightweight repo initializer (`init.py`), and unit tests |
 | [`.agents/skills/`](.agents/skills/) | Task-specific agent skills loaded on demand (`SKILL.md`) |
 
 ## Instruction Hierarchy
@@ -43,7 +43,8 @@ Verified commands for this template repository:
 
 ```bash
 make check                                      # runs validate + test
-make validate                                   # python3 scripts/validate.py
+make validate                                   # python3 scripts/validate.py (template mode)
+make validate-generated                         # python3 scripts/validate.py --mode generated
 make test                                       # python3 -m unittest discover -s tests -v
 git diff --check                                # check unstaged whitespace
 git diff --cached --check                       # check staged whitespace
@@ -62,7 +63,7 @@ git diff --cached --check                       # check staged whitespace
 ## Security Boundaries
 
 - Never commit, print, or expose secrets, tokens, or private/personal data.
-- Preserve least-privilege GitHub Actions `permissions:`, SHA-pinned actions, and safe handling of untrusted inputs.
+- Preserve least-privilege GitHub Actions top-level read-only/`{}` `permissions:`, job-level write scoping, SHA-pinned actions, `persist-credentials: false`, and safe handling of untrusted inputs.
 - Do not run destructive Git commands (`reset --hard`, `push --force`, `clean -f`), bypass branch protections or review gates, modify repository settings, or publish packages without explicit authorization.
 - Never fabricate or apply DCO `Signed-off-by` lines on someone else's behalf ([CONTRIBUTING.md](CONTRIBUTING.md)).
 

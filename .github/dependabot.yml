@@ -5,9 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Delay non-security version PRs by 7 days to reduce exposure to compromised releases.
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   # Tracks template validation dependency in requirements-dev.txt (PyYAML).
   # Remove this update block when retiring template-only validation files.
@@ -16,3 +20,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      python-deps:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

@@ -28,7 +28,7 @@ This repository provides a consistent foundation of workflows, templates, and go
 1. On GitHub, select **Use this template** and create a new repository (default branch only).
 2. Clone the new repository.
 3. Run the verification check below before making changes.
-4. Follow the [setup guide](docs/setup.md) to customize project details, CI commands, and branding.
+4. Run `python3 scripts/init.py --dry-run` followed by `python3 scripts/init.py` (see the [setup guide](docs/setup.md#launch-checklist) for all options, or configure manually) to update repository URLs, default branch triggers, CI defaults, and branding.
 
 ### Verify the template
 
@@ -50,7 +50,7 @@ See [Local checks](CONTRIBUTING.md#local-checks) to run the checks without Make.
 | [GitHub Actions](.github/workflows/) | CI, validation, and optional automation |
 | [Issue and PR Templates](.github/ISSUE_TEMPLATE/) | Consistent reporting and reviews |
 | [AI Coding Agents](AGENTS.md) | Shared instructions and reusable skills |
-| [Developer Tooling](Makefile) | Local setup and verification |
+| [Developer Tooling](Makefile) | Local setup, initialization, and verification |
 | [Governance](CONTRIBUTING.md) | Contribution and community guidelines |
 | [Security](SECURITY.md) | Vulnerability reporting and security guidance |
 | [Dependency Updates](.github/dependabot.yml) | Automated dependency updates |

@@ -33,7 +33,7 @@ Structured YAML issue forms live in [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE
 
 - **Issue forms**: Apply `kind/bug`, `kind/enhancement`, `area/docs`, or `area/ci`.
 - **PR path labeler ([`.github/labeler.yml`](../.github/labeler.yml))**: Matches `area/docs` (`docs/**`, `**/*.md`, `.agents/skills/**`), `area/ci` (workflows, Dependabot/labeler/release-drafter configs, `scripts/**`, `Makefile`, `requirements-dev.txt`), and `area/tests` (`tests/**`, `**/test_*.py`, `**/*_test.py`) with `sync-labels: false` so manual labels stay intact.
-- **Release Drafter ([`.github/release-drafter.yml`](../.github/release-drafter.yml))**: Groups `kind/feature`/`kind/enhancement`, `kind/bug`, `area/docs`, `kind/chore`/`area/ci`/`area/tests`, and `pr/dependencies` under `v$NEXT_PATCH_VERSION` while keeping uncategorized PRs visible.
+- **Release Drafter ([`.github/release-drafter.yml`](../.github/release-drafter.yml))**: Groups `kind/feature`/`kind/enhancement`, `kind/bug`, `area/docs`, `kind/chore`/`area/ci`/`area/tests`, and `dependencies`/`pr/dependencies` under `v$NEXT_PATCH_VERSION` while keeping uncategorized PRs visible.
 - **Community automation**: [`label-commenter.yml`](../.github/workflows/label-commenter.yml) and [`slack.yml`](../.github/workflows/slack.yml) respond only to `help wanted` and `good first issue` (`slack.yml` also permits `first-timers-only` if added by an adopting repository).
 
 ## 3. Verifying Labels Read-Only in New Repositories
@@ -43,7 +43,7 @@ Before enabling `ENABLE_TRIAGE=true` or `ENABLE_RELEASE_DRAFTS=true` on a new re
 ```bash
 gh label list --limit 200 --json name --jq '.[].name' | sort > /tmp/repo-labels.txt
 comm -23 <(printf '%s\n' \
-  area/ci area/docs area/tests good\ first\ issue help\ wanted \
+  area/ci area/docs area/tests dependencies good\ first\ issue help\ wanted \
   kind/bug kind/chore kind/enhancement kind/feature pr/dependencies | sort) /tmp/repo-labels.txt
 ```
 
