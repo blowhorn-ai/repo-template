@@ -3,13 +3,13 @@
 
   <h1>Repository Template</h1>
 
-  <p>A hardened, AI-native GitHub repository starter with zero-secret CI.</p>
+  <p><strong>Hardened CI, standardized governance, and AI-native workflows - ready in minutes.</strong></p>
 
   <!-- template-cta:start -->
-  <p><a href="https://github.com/blowhorn-ai/repo-template/generate"><img src=".github/readme/images/cta-use-template.svg" width="176" height="36" alt="Use this template"></a>&nbsp;&nbsp;<a href="docs/getting-started.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/cta-getting-started-on-dark.svg"><img src=".github/readme/images/cta-getting-started.svg" width="164" height="36" alt="Getting Started Guide"></picture></a></p>
+  <p><a href="https://github.com/blowhorn-ai/repo-template/generate"><img src=".github/readme/images/cta-use-template.svg" width="180" height="38" alt="Use this template"></a>&nbsp;&nbsp;<a href="docs/getting-started.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/cta-getting-started-on-dark.svg"><img src=".github/readme/images/cta-getting-started.svg" width="168" height="38" alt="Getting Started Guide"></picture></a></p>
   <!-- template-cta:end -->
 
-  <p><a href="#quick-start">Quick Start</a> &middot; <a href="#whats-included">What's Included</a> &middot; <a href="#developer-journey">Developer Journey</a> &middot; <a href="#documentation">Documentation</a></p>
+  <p><a href="#quick-start">Quick Start</a> &middot; <a href="#developer-journey">Developer Journey</a> &middot; <a href="#whats-included">What's Included</a> &middot; <a href="#ai-native-development">AI Agents</a> &middot; <a href="#documentation">Documentation</a></p>
 </div>
 
 ---
@@ -19,7 +19,7 @@
 - **Secure CI defaults** - Least-privilege permissions, SHA-pinned actions, and automated PR dependency review.
 - **Ready out of the box** - Baseline checks pass with zero secrets; optional automation stays off until enabled.
 - **Zero-dependency setup** - Built-in Python initializer updates URLs, branch triggers, and branding safely.
-- **AI-native governance** - Canonical [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) rules, five skills, YAML forms, and DCO sign-off.
+- **AI-native & governed** - Canonical [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) rules, five skills, YAML forms, and DCO.
 
 ## Quick Start
 
@@ -29,11 +29,11 @@
    python3 scripts/init.py --dry-run   # preview planned edits
    python3 scripts/init.py             # apply configuration
    ```
-3. Follow the **[Getting Started Guide](docs/getting-started.md)** to tailor language CI, labels, and branch protection.
+3. Follow the **[Getting Started Guide](docs/getting-started.md)** to customize language CI, labels, and branch protection.
 
 ### Verify the Template
 
-Requires Python 3 and Make, with no GitHub credentials needed (`make check` validates the template; `make validate-generated` validates a generated repository).
+Run `make check` on the template repo or `make validate-generated` in a generated repo (Python 3 and Make, no credentials needed).
 
 <details>
 <summary>Show local verification setup</summary>
@@ -49,6 +49,25 @@ See [Local Checks](CONTRIBUTING.md#local-checks) to run checks directly without 
 
 </details>
 
+## Developer Journey
+
+```mermaid
+flowchart LR
+  A(["1. Use this template"]) --> B(["2. Run init.py"])
+  B --> C(["3. Validate repo"])
+  C --> D(["4. Customize CI"])
+  D --> E(["5. Protect branch"])
+
+  style A fill:#EE5A44,stroke:#D94832,color:#FFFFFF
+  style B fill:#3C494F,stroke:#57606A,color:#FFFFFF
+  style C fill:#3C494F,stroke:#57606A,color:#FFFFFF
+  style D fill:#00B39F,stroke:#008F80,color:#FFFFFF
+  style E fill:#00B39F,stroke:#008F80,color:#FFFFFF
+  linkStyle default stroke:#6E7781,stroke-width:2px
+```
+
+Switch permanently to generic checks with `python3 scripts/init.py --retire-template-tests`, or port upstream improvements via the [Upgrade Guide](docs/setup.md#review-template-updates).
+
 ## What's Included
 
 | Component | Location | Purpose |
@@ -59,24 +78,6 @@ See [Local Checks](CONTRIBUTING.md#local-checks) to run checks directly without 
 | **Init & Validation** | [`scripts/init.py`](scripts/init.py), [`scripts/validate.py`](scripts/validate.py), [`Makefile`](Makefile) | Atomic initializer, dual-mode static checks, and unit tests |
 | **Repo Config** | [`.github/dependabot.yml`](.github/dependabot.yml), [`.github/labeler.yml`](.github/labeler.yml), [`.github/release-drafter.yml`](.github/release-drafter.yml) | Weekly grouped dependency updates, path labels, and release drafts |
 | **Policies** | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`LICENSE`](LICENSE) | DCO workflow, private vulnerability reporting, CoC, and Apache-2.0 |
-
-## Developer Journey
-
-```mermaid
-flowchart LR
-  A["1. Use this template"] --> B["2. Run scripts/init.py"]
-  B --> C["3. Validate --mode generated"]
-  C --> D["4. Customize CI and opt-ins"]
-  D --> E["5. First PR and protect branch"]
-
-  style A fill:#EE5A44,stroke:#D94832,color:#FFFFFF
-  style B fill:#3C494F,stroke:#2B353A,color:#FFFFFF
-  style C fill:#3C494F,stroke:#2B353A,color:#FFFFFF
-  style D fill:#00B39F,stroke:#008F80,color:#FFFFFF
-  style E fill:#00B39F,stroke:#008F80,color:#FFFFFF
-```
-
-Switch permanently to generic checks with `python3 scripts/init.py --retire-template-tests`, or port future upstream improvements via the [Upgrade Guide](docs/setup.md#review-template-updates).
 
 ## AI-Native Development
 
@@ -106,7 +107,7 @@ All agent-assisted contributions require human review and `git commit -s` DCO si
   &nbsp;<a href="https://slack.layer5.io"><strong>Join Layer5 Slack</strong></a> to ask setup questions and connect with Blowhorn contributors.
 </p>
 
-- **Contributing**: [`CONTRIBUTING.md`](CONTRIBUTING.md) (see [Setup & Maintenance](docs/setup.md) when editing the template itself)
+- **Contributing**: [`CONTRIBUTING.md`](CONTRIBUTING.md) (see [Setup & Maintenance](docs/setup.md) when editing the template)
 - **Code of Conduct**: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 - **Security**: [`SECURITY.md`](SECURITY.md) (`security@blowhorn.ai`)
 - [Blowhorn Documentation](https://blowhorn.ai/docs/)
