@@ -33,7 +33,12 @@ jobs:
         run: python3 -m pip install --no-cache-dir -r requirements-dev.txt
 
       - name: Validate template and run tests
+        if: github.event.repository.is_template == true
         run: make check
+
+      - name: Validate generated repository structure
+        if: github.event.repository.is_template != true
+        run: python3 scripts/validate.py --mode generated
 
       - name: Lint workflows with actionlint
         run: |

@@ -12,10 +12,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
 
+import init as template_init  # noqa: E402
 import validate  # noqa: E402
 
 
@@ -32,10 +34,10 @@ class ValidationTests(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def _run_quiet(self, fn, *args):
+    def _run_quiet(self, fn, *args, **kwargs):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            return fn(*args), buf.getvalue()
+            return fn(*args, **kwargs), buf.getvalue()
 
     def _path(self, rel: str) -> Path:
         return Path(self.tmp_root, rel)
@@ -85,6 +87,12 @@ class ValidationTests(unittest.TestCase):
         self._path(".github/dependabot.yml").write_text("version: 2\nupdates: []\n", encoding="utf-8")
         self._assert_fails(validate.validate_yaml_files, "missing non-empty 'updates' list")
 
+        self._path(".github/dependabot.yml").write_text(
+            "version: 2\nupdates:\n  - package-ecosystem: pip\n    directory: '/'\n    schedule:\n      interval: weekly\n    cooldown:\n      default-days: -1\n",
+            encoding="utf-8",
+        )
+        self._assert_fails(validate.validate_yaml_files, "'cooldown.default-days' must be a non-negative integer")
+
     def test_workflow_permissions_pinning_and_pull_request_target_safety(self):
         ci = self._path(".github/workflows/ci.yml")
         ci.write_text("name: CI\non: push\n# permissions:\njobs:\n  test:\n    runs-on: ubuntu-latest\n", encoding="utf-8")
@@ -93,8 +101,72 @@ class ValidationTests(unittest.TestCase):
         ci.write_text("name: CI\non: push\npermissions: write-all\njobs:\n  test:\n    runs-on: ubuntu-latest\n", encoding="utf-8")
         self._assert_fails(validate.validate_workflows, "Overly broad or non-granular 'permissions:'")
 
+        ci.write_text(
+            "name: CI\non: push\npermissions:\n  contents: write\njobs:\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: echo ok\n",
+            encoding="utf-8",
+        )
+        self._assert_fails(validate.validate_workflows, "must be read-only or empty")
+
+        ci.write_text(
+            "name: CI\non: push\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ok\n",
+            encoding="utf-8",
+        )
+        self._assert_fails(validate.validate_workflows, "Missing or non-positive 'timeout-minutes'")
+
         ci.write_text(Path(REPO_ROOT, ".github/workflows/ci.yml").read_text(encoding="utf-8").replace("  verify:", "  verify:\n    permissions: write-all"))
         self._assert_fails(validate.validate_workflows, "Invalid job or permissions")
+
+        ci.write_text(
+            Path(REPO_ROOT, ".github/workflows/ci.yml").read_text(encoding="utf-8").replace("persist-credentials: false", "persist-credentials: true"),
+            encoding="utf-8",
+        )
+        self._assert_fails(validate.validate_workflows, "missing 'persist-credentials: false'")
+
+        for bad_expr in (
+            'echo "${{ github.event.pull_request.title }}"',
+            "echo \"${{ format('{0}', github.event.issue.title) }}\"",
+            "echo \"${{ github.event['issue'] }}\"",
+            "echo \"${{ github.event['issue'].title }}\"",
+            "echo \"${{ github['event']['issue'] }}\"",
+            "echo \"${{ github['head_ref'] }}\"",
+            "echo \"${{ inputs['tag'] }}\"",
+            "echo \"${{ '}}' || github.event.issue.title }}\"",
+            "echo \"${{\n          format('{0}', github.event.issue.title)\n        }}\"",
+        ):
+            ci.write_text(
+                "name: CI\non: pull_request\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: |\n          "
+                + bad_expr.replace("\n", "\n          ")
+                + "\n",
+                encoding="utf-8",
+            )
+            self._assert_fails(validate.validate_workflows, "Untrusted inline expression in 'run:'")
+
+        ci.write_text(
+            "\n".join(
+                [
+                    "name: CI",
+                    "on: pull_request",
+                    "permissions:",
+                    "  contents: read",
+                    "jobs:",
+                    "  test:",
+                    "    runs-on: ubuntu-latest",
+                    "    timeout-minutes: 5",
+                    "    steps:",
+                    "      - env:",
+                    "          TITLE: ${{ format('{0}', github.event.issue.title) }}",
+                    "        run: |",
+                    "          echo \"${{ matrix.language }}\"",
+                    "          echo \"${{ github.event_name }}\"",
+                    "          echo \"${{ format('{0}', github.repository) }}\"",
+                    "          echo \"${{ steps.meta.outputs.inputs }}\"",
+                    "          echo \"$TITLE\"",
+                    "",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        self.assertTrue(self._run_quiet(validate.validate_workflows, self.tmp_root)[0])
 
         ci.write_text(Path(REPO_ROOT, ".github/workflows/ci.yml").read_text(encoding="utf-8").replace("actions/checkout@", "actions/checkout@main # "))
         self._assert_fails(validate.validate_workflows, "Unpinned action")
@@ -178,7 +250,7 @@ class ValidationTests(unittest.TestCase):
     def test_downstream_extensions_are_validated_and_permitted(self):
         # Additional workflow, form (with custom label), skill, and PNG image asset must pass.
         self._path(".github/workflows/docs-check.yml").write_text(
-            "name: Docs\non: [pull_request]\npermissions:\n  contents: read\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ok\n",
+            "name: Docs\non: [pull_request]\npermissions:\n  contents: read\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: echo ok\n",
             encoding="utf-8",
         )
         custom_form = self._path(".github/ISSUE_TEMPLATE/component_api.yml")
@@ -340,6 +412,12 @@ class ValidationTests(unittest.TestCase):
 
         light_svg.write_text("<svg><unclosed>", encoding="utf-8")
         self._assert_fails(validate.validate_markdown_links, "Malformed SVG XML")
+
+        light_svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><script>alert(1)</script><rect width="10" height="10"/></svg>', encoding="utf-8")
+        self._assert_fails(validate.validate_markdown_links, "unsafe script or event handler")
+
+        light_svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><rect width="10" height="10" onload="alert(1)"/></svg>', encoding="utf-8")
+        self._assert_fails(validate.validate_markdown_links, "unsafe script or event handler")
 
         light_svg.unlink()
         self._assert_fails(validate.validate_markdown_links, "Missing or invalid image asset")
@@ -526,6 +604,9 @@ fi
         wf_dir = self._path(".github/workflows")
         for wf_path in sorted(wf_dir.glob("*.yml")):
             doc = validate.parse_single_mapping(wf_path)
+            top_perms = doc.get("permissions")
+            self.assertIsInstance(top_perms, dict, msg=wf_path.name)
+            self.assertTrue(all(str(v).lower() == "read" for v in top_perms.values()), msg=wf_path.name)
             triggers = doc.get("on", doc.get(True))
             if isinstance(triggers, dict) and "push" in triggers:
                 self.assertEqual(sorted(triggers["push"].get("branches", [])), ["main", "master"], msg=wf_path.name)
@@ -538,6 +619,26 @@ fi
                         self.assertRegex(uses, r"^[^@ ]+@[a-f0-9]{40}$", msg=f"{wf_path.name}:{uses}")
                     if uses.startswith("actions/checkout@"):
                         self.assertIs(step.get("with", {}).get("persist-credentials"), False, msg=wf_path.name)
+
+        dep_review = validate.parse_single_mapping(wf_dir / "dependency-review.yml")
+        self.assertEqual(dep_review["permissions"], {"contents": "read"})
+        dr_job = dep_review["jobs"]["dependency-review"]
+        self.assertIn("!github.event.repository.private", dr_job["if"])
+        self.assertIn("vars.ENABLE_DEPENDENCY_REVIEW == 'true'", dr_job["if"])
+        self.assertRegex(dr_job["steps"][1]["uses"], r"^actions/dependency-review-action@[a-f0-9]{40}$")
+
+        for wf_name, job_name, expected_perms in (
+            ("codeql-analysis.yml", "analyze", {"contents": "read", "security-events": "write"}),
+            ("labeler.yml", "label", {"contents": "read", "pull-requests": "write"}),
+            ("label-commenter.yml", "comment", {"issues": "write"}),
+            ("release-drafter.yml", "update_release_draft", {"contents": "write", "pull-requests": "read"}),
+        ):
+            wf = validate.parse_single_mapping(wf_dir / wf_name)
+            self.assertEqual(wf["jobs"][job_name]["permissions"], expected_perms, msg=wf_name)
+
+        mp = validate.parse_single_mapping(wf_dir / "multi-platform.yml")
+        self.assertIn("concurrency", mp)
+        self.assertIs(mp["concurrency"]["cancel-in-progress"], False)
 
         rd = validate.parse_single_mapping(wf_dir / "release-drafter.yml")
         rd_step = rd["jobs"]["update_release_draft"]["steps"][0]
@@ -553,6 +654,10 @@ fi
         for eco, cfg in ecosystems.items():
             self.assertEqual(cfg["schedule"]["interval"], "weekly", msg=eco)
             self.assertGreater(cfg["open-pull-requests-limit"], 0, msg=eco)
+            self.assertEqual(cfg["cooldown"]["default-days"], 7, msg=eco)
+            self.assertTrue(cfg["groups"], msg=eco)
+            for grp in cfg["groups"].values():
+                self.assertEqual(grp["update-types"], ["minor", "patch"], msg=eco)
             self.assertNotIn("labels", cfg, msg=eco)
 
     def test_codeql_configuration_contract(self):
@@ -601,6 +706,8 @@ fi
         rd = validate.parse_single_mapping(self._path(".github/release-drafter.yml"))
         rd_labels = {lbl for cat in rd["categories"] for lbl in cat["labels"]}
         self.assertFalse(rd_labels & unprovisioned_or_unvetted)
+        deps_cat = next(cat for cat in rd["categories"] if "Dependencies" in cat["title"])
+        self.assertEqual(deps_cat["labels"], ["dependencies", "pr/dependencies"])
 
         for form_name in validate.EXPECTED_ISSUE_FORMS:
             form = validate.parse_single_mapping(self._path(f".github/ISSUE_TEMPLATE/{form_name}"))
@@ -610,6 +717,380 @@ fi
         fr_path = self._path(".github/ISSUE_TEMPLATE/feature_request.yml")
         fr_path.write_text(fr_path.read_text(encoding="utf-8").replace('["kind/enhancement"]', '["kind/enhancement", "component/api"]'), encoding="utf-8")
         self.assertTrue(self._run_quiet(validate.validate_issue_templates, self.tmp_root)[0])
+
+    def test_generated_mode_detects_stale_template_refs_and_init_workflow_succeeds(self):
+        # Uninitialized generated repo fails --mode generated due to stale template URLs.
+        pre_init = subprocess.run(
+            [sys.executable, str(self._path("scripts/validate.py")), "--repo-root", self.tmp_root, "--mode", "generated"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(pre_init.returncode, 0)
+        self.assertIn("blowhorn-ai/repo-template", pre_init.stdout)
+
+        # Dry-run leaves files untouched.
+        dry_run = subprocess.run(
+            [
+                sys.executable,
+                str(self._path("scripts/init.py")),
+                "--repo-root",
+                self.tmp_root,
+                "--owner-repo",
+                "acme/widget-service",
+                "--default-branch",
+                "main",
+                "--non-interactive",
+                "--dry-run",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(dry_run.returncode, 0, msg=dry_run.stdout + dry_run.stderr)
+        self.assertIn("[DRY-RUN] update .github/ISSUE_TEMPLATE/config.yml", dry_run.stdout)
+        self.assertIn("blowhorn-ai/repo-template", self._path(".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8"))
+
+        # Initialize as an external repository, pruning unused workflows and retiring template-only tests.
+        init_res = subprocess.run(
+            [
+                sys.executable,
+                str(self._path("scripts/init.py")),
+                "--repo-root",
+                self.tmp_root,
+                "--owner-repo",
+                "acme/widget-service",
+                "--default-branch",
+                "main",
+                "--project-name",
+                "Widget Service",
+                "--description",
+                "A clean generated repository.",
+                "--external-brand",
+                "--security-email",
+                "security@acme.test",
+                "--support-url",
+                "https://acme.test/support",
+                "--drop-workflows",
+                "slack,multi-platform",
+                "--retire-template-tests",
+                "--non-interactive",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(init_res.returncode, 0, msg=init_res.stdout + init_res.stderr)
+
+        self.assertFalse(self._path(".github/workflows/slack.yml").exists())
+        self.assertFalse(self._path(".github/workflows/multi-platform.yml").exists())
+        self.assertFalse(self._path("tests/test_validation.py").exists())
+
+        cfg_text = self._path(".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8")
+        self.assertIn("https://github.com/acme/widget-service/security/policy", cfg_text)
+        self.assertIn("https://acme.test/support", cfg_text)
+        self.assertIn("security@acme.test", cfg_text)
+        self.assertNotIn("blowhorn-ai/repo-template", cfg_text)
+        self.assertNotIn("slack.layer5.io", cfg_text)
+
+        readme_text = self._path("README.md").read_text(encoding="utf-8")
+        self.assertIn("<h1>Widget Service</h1>", readme_text)
+        self.assertNotIn("blowhorn-lockup-horizontal", readme_text)
+        self.assertNotIn("slack.layer5.io", readme_text)
+        self.assertNotIn("blowhorn.ai/docs", readme_text)
+
+        makefile_text = self._path("Makefile").read_text(encoding="utf-8")
+        self.assertIn("validate:\n\tpython3 scripts/validate.py --mode generated\n", makefile_text)
+        self.assertNotIn("--mode generated --mode generated", makefile_text)
+
+        codeql_text = self._path(".github/workflows/codeql-analysis.yml").read_text(encoding="utf-8")
+        self.assertNotIn("blowhorn-ai/repo-template", codeql_text)
+        self.assertIn('branches: ["main"]', codeql_text)
+
+        # Generated validation and Makefile check must pass after initialization,
+        # including when Git omits the empty tests/ directory on a fresh clone.
+        post_init = subprocess.run(
+            [sys.executable, str(self._path("scripts/validate.py")), "--repo-root", self.tmp_root, "--mode", "generated"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(post_init.returncode, 0, msg=post_init.stdout + post_init.stderr)
+
+        shutil.rmtree(self._path("tests"))
+        if shutil.which("make") is not None:
+            make_res = subprocess.run(["make", "check"], cwd=self.tmp_root, capture_output=True, text=True)
+            self.assertEqual(make_res.returncode, 0, msg=make_res.stdout + make_res.stderr)
+
+        if shutil.which("actionlint") is not None:
+            wf_files = sorted(str(p) for p in self._path(".github/workflows").glob("*.yml"))
+            lint_res = subprocess.run(["actionlint", *wf_files], capture_output=True, text=True)
+            self.assertEqual(lint_res.returncode, 0, msg=lint_res.stdout + lint_res.stderr)
+
+        # Re-running init on the already-initialized repository is idempotent.
+        rerun = subprocess.run(
+            [
+                sys.executable,
+                str(self._path("scripts/init.py")),
+                "--repo-root",
+                self.tmp_root,
+                "--owner-repo",
+                "acme/widget-service",
+                "--default-branch",
+                "main",
+                "--project-name",
+                "Widget Service",
+                "--description",
+                "A clean generated repository.",
+                "--external-brand",
+                "--security-email",
+                "security@acme.test",
+                "--support-url",
+                "https://acme.test/support",
+                "--non-interactive",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(rerun.returncode, 0, msg=rerun.stdout + rerun.stderr)
+        self.assertIn("No changes needed.", rerun.stdout)
+
+    def test_init_guards_git_detection_and_input_validation(self):
+        # Guard against modifying the template repository itself without --force.
+        with self.assertRaises(RuntimeError):
+            template_init.initialize_repository(
+                self.tmp_root,
+                owner_repo="blowhorn-ai/repo-template",
+                default_branch="master",
+            )
+
+        with self.assertRaises(ValueError):
+            template_init.initialize_repository(
+                self.tmp_root,
+                owner_repo="invalid_repo_format",
+                default_branch="main",
+            )
+
+        with self.assertRaises(ValueError):
+            template_init._parse_drop_workflows("ci")
+
+        # Verify git remote and branch detection in a temporary git repository.
+        subprocess.run(["git", "init", "-b", "trunk"], cwd=self.tmp_root, capture_output=True, check=True)
+        subprocess.run(
+            ["git", "remote", "add", "origin", "git@github.com:example-org/demo-app.git"],
+            cwd=self.tmp_root,
+            capture_output=True,
+            check=True,
+        )
+        self.assertEqual(template_init.detect_owner_repo(self.tmp_root), "example-org/demo-app")
+        self.assertEqual(template_init.detect_default_branch(self.tmp_root), "trunk")
+
+    def test_validate_allows_none_top_level_permission_and_reusable_caller_without_timeout(self):
+        caller_wf = self._path(".github/workflows/caller.yml")
+        caller_wf.write_text(
+            "\n".join(
+                [
+                    "name: Reusable Caller",
+                    "on:",
+                    "  workflow_dispatch:",
+                    "permissions:",
+                    "  contents: none",
+                    "jobs:",
+                    "  delegate:",
+                    "    uses: acme/shared/.github/workflows/reusable.yml@0123456789abcdef0123456789abcdef01234567",
+                    "",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        ok, out = self._run_quiet(validate.validate_workflows, self.tmp_root, template_mode=False)
+        self.assertTrue(ok, msg=out)
+
+        caller_wf.write_text(
+            caller_wf.read_text(encoding="utf-8").replace("contents: none", "contents: write"),
+            encoding="utf-8",
+        )
+        fail_ok, fail_out = self._run_quiet(validate.validate_workflows, self.tmp_root, template_mode=False)
+        self.assertFalse(fail_ok)
+        self.assertIn("must be read-only or empty", fail_out)
+
+    def test_init_interactive_force_special_chars_and_atomic_failure(self):
+        # Verify special characters in project name/description are HTML-escaped and safe for regex.
+        changes = template_init.initialize_repository(
+            self.tmp_root,
+            owner_repo="acme/widget",
+            default_branch="main",
+            project_name=r"Acme <Dev> & \1",
+            description=r"Fast & <safe> \2 tool.",
+            drop_workflows=["codeql-analysis", "release-drafter"],
+        )
+        # Dropped workflows must only be listed once as removals, not updated then removed.
+        self.assertNotIn("update .github/workflows/codeql-analysis.yml", changes)
+        self.assertNotIn("update .github/workflows/release-drafter.yml", changes)
+        self.assertIn("remove .github/workflows/codeql-analysis.yml", changes)
+        readme = self._path("README.md").read_text(encoding="utf-8")
+        self.assertIn(r"<h1>Acme &lt;Dev&gt; &amp; \1</h1>", readme)
+        self.assertIn(r"<p>Fast &amp; &lt;safe&gt; \2 tool.</p>", readme)
+
+        # Verify newline rejection.
+        with self.assertRaises(ValueError):
+            template_init.initialize_repository(
+                self.tmp_root,
+                owner_repo="acme/widget",
+                default_branch="main",
+                project_name="Bad\nTitle",
+            )
+
+        # Atomic failure: symlink on a late target (AGENTS.md) must leave earlier files untouched.
+        atomic_tmp = Path(self._tmp.name, "atomic_repo")
+        shutil.copytree(
+            REPO_ROOT,
+            atomic_tmp,
+            ignore=shutil.ignore_patterns(".git", ".venv", "node_modules", "__pycache__", "*.pyc"),
+        )
+        cfg_before = (atomic_tmp / ".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8")
+        ci_before = (atomic_tmp / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        agents_path = atomic_tmp / "AGENTS.md"
+        agents_path.unlink()
+        outside_target = Path(self._tmp.name, "outside.md")
+        outside_target.write_text("outside", encoding="utf-8")
+        os.symlink(outside_target, agents_path)
+
+        with self.assertRaises(ValueError):
+            template_init.initialize_repository(
+                str(atomic_tmp),
+                owner_repo="acme/atomic",
+                default_branch="main",
+                external_brand=True,
+                retire_template_tests=True,
+            )
+        self.assertEqual((atomic_tmp / ".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8"), cfg_before)
+        self.assertEqual((atomic_tmp / ".github/workflows/ci.yml").read_text(encoding="utf-8"), ci_before)
+        self.assertTrue((atomic_tmp / "tests/test_validation.py").exists())
+
+        # Verify interactive TTY flow (keeping blank README heading, dropping a workflow) and EOF abort.
+        tty_tmp = Path(self._tmp.name, "tty_repo")
+        shutil.copytree(
+            REPO_ROOT,
+            tty_tmp,
+            ignore=shutil.ignore_patterns(".git", ".venv", "node_modules", "__pycache__", "*.pyc"),
+        )
+        prompts = iter(
+            [
+                "acme/tty-app",  # owner_repo
+                "main",          # default_branch
+                "",              # blank project_name keeps README heading
+                "",              # description
+                "n",             # external_brand
+                "slack",         # drop_workflows
+                "n",             # retire_template_tests
+            ]
+        )
+        buf = io.StringIO()
+        with mock.patch("sys.stdin.isatty", return_value=True), mock.patch(
+            "builtins.input", side_effect=lambda _: next(prompts)
+        ), contextlib.redirect_stdout(buf):
+            rc = template_init.main(["--repo-root", str(tty_tmp)])
+        self.assertEqual(rc, 0, msg=buf.getvalue())
+        self.assertIn("<h1>Repository Template</h1>", (tty_tmp / "README.md").read_text(encoding="utf-8"))
+        self.assertFalse((tty_tmp / ".github/workflows/slack.yml").exists())
+        self.assertIn("https://github.com/acme/tty-app/security/policy", (tty_tmp / ".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8"))
+
+        # Verify EOF in interactive mode aborts cleanly with exit code 130.
+        with mock.patch("sys.stdin.isatty", return_value=True), mock.patch(
+            "builtins.input", side_effect=EOFError
+        ), contextlib.redirect_stderr(io.StringIO()):
+            abort_rc = template_init.main(["--repo-root", str(tty_tmp)])
+        self.assertEqual(abort_rc, 130)
+
+        # Verify --force overrides the blowhorn-ai/repo-template guard cleanly in dry-run.
+        force_buf = io.StringIO()
+        with contextlib.redirect_stdout(force_buf):
+            force_rc = template_init.main(
+                [
+                    "--repo-root",
+                    str(tty_tmp),
+                    "--owner-repo",
+                    "blowhorn-ai/repo-template",
+                    "--non-interactive",
+                    "--dry-run",
+                    "--force",
+                ]
+            )
+        self.assertEqual(force_rc, 0)
+
+    def test_init_rollback_restores_modified_and_removed_files_on_oserror(self):
+        # Snapshots entire repo state before initialization so partial writes/removals can be checked strictly.
+        def _snapshot(root: Path) -> dict:
+            snap = {}
+            for path in sorted(root.rglob("*")):
+                if path.is_file():
+                    rel = str(path.relative_to(root))
+                    snap[rel] = (path.read_bytes(), stat.S_IMODE(path.stat().st_mode))
+            return snap
+
+        # Case 1: Fail with OSError mid-removal after all updates and first removal ran on disk.
+        rm_repo = Path(self._tmp.name, "rollback_remove")
+        shutil.copytree(
+            REPO_ROOT,
+            rm_repo,
+            ignore=shutil.ignore_patterns(".git", ".venv", "node_modules", "__pycache__", "*.pyc"),
+        )
+        before_rm = _snapshot(rm_repo)
+        real_remove = os.remove
+
+        def _fail_second_workflow_remove(path, *args, **kwargs):
+            if str(path).endswith(os.path.join(".github", "workflows", "multi-platform.yml")):
+                raise OSError("simulated unlink failure")
+            return real_remove(path, *args, **kwargs)
+
+        with mock.patch("init.os.remove", side_effect=_fail_second_workflow_remove):
+            with self.assertRaises(OSError):
+                template_init.initialize_repository(
+                    str(rm_repo),
+                    owner_repo="acme/rollback-test",
+                    default_branch="main",
+                    project_name="Rollback Test",
+                    description="Verify removal rollback.",
+                    external_brand=True,
+                    security_email="security@acme.test",
+                    support_url="https://acme.test/support",
+                    drop_workflows=["slack", "multi-platform"],
+                    retire_template_tests=True,
+                )
+
+        self.assertEqual(_snapshot(rm_repo), before_rm)
+        self.assertFalse(any(rm_repo.rglob(".init-tmp-*")))
+
+        # Case 2: Fail with OSError mid-write during os.replace after earlier writes succeeded.
+        wr_repo = Path(self._tmp.name, "rollback_write")
+        shutil.copytree(
+            REPO_ROOT,
+            wr_repo,
+            ignore=shutil.ignore_patterns(".git", ".venv", "node_modules", "__pycache__", "*.pyc"),
+        )
+        before_wr = _snapshot(wr_repo)
+        real_replace = os.replace
+        replace_calls = 0
+
+        def _fail_third_replace(src, dst, *args, **kwargs):
+            nonlocal replace_calls
+            replace_calls += 1
+            if replace_calls == 3:
+                raise OSError("simulated replace failure")
+            return real_replace(src, dst, *args, **kwargs)
+
+        with mock.patch("init.os.replace", side_effect=_fail_third_replace):
+            with self.assertRaises(OSError):
+                template_init.initialize_repository(
+                    str(wr_repo),
+                    owner_repo="acme/rollback-test",
+                    default_branch="main",
+                    project_name="Rollback Test",
+                    external_brand=True,
+                    drop_workflows=["slack"],
+                    retire_template_tests=True,
+                )
+
+        self.assertGreaterEqual(replace_calls, 3)
+        self.assertEqual(_snapshot(wr_repo), before_wr)
+        self.assertFalse(any(wr_repo.rglob(".init-tmp-*")))
 
 
 if __name__ == "__main__":

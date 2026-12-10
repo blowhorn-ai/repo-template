@@ -29,6 +29,7 @@ except ImportError:
 EXPECTED_WORKFLOWS = (
     "ci.yml",
     "template-validation.yml",
+    "dependency-review.yml",
     "slack.yml",
     "labeler.yml",
     "label-commenter.yml",
@@ -44,6 +45,15 @@ EXPECTED_ISSUE_FORMS = (
 )
 EXPECTED_SKILLS = {"code-review", "documentation", "repo-navigation", "testing", "github-workflows"}
 ALLOWED_FORM_TYPES = {"markdown", "input", "textarea", "dropdown", "checkboxes", "upload"}
+ALLOWED_PERMISSION_LEVELS = {"read", "write", "none"}
+UNTRUSTED_EXPR_CONTEXT_RE = re.compile(
+    r"(?<![.\w-])(?:"
+    r"github\s*(?:\.\s*(?:event|head_ref)|\[\s*['\"](?:event|head_ref)['\"]\s*\])"
+    r"|inputs"
+    r")(?![A-Za-z0-9_-])",
+    re.IGNORECASE,
+)
+TEMPLATE_REPO_SLUG = "blowhorn-ai/repo-template"
 
 
 def log(section: str):
@@ -181,6 +191,18 @@ def _check_config_schema(rel: str, cfg: dict):
                 and isinstance(item["schedule"].get("interval"), str) and item["schedule"]["interval"].strip()
             ):
                 return "each update entry needs 'package-ecosystem', 'directory', and 'schedule.interval'"
+            cooldown = item.get("cooldown")
+            if cooldown is not None:
+                if not isinstance(cooldown, dict):
+                    return "'cooldown' must be a mapping"
+                days = cooldown.get("default-days")
+                if days is not None and (isinstance(days, bool) or not isinstance(days, int) or days < 0):
+                    return "'cooldown.default-days' must be a non-negative integer"
+            groups = item.get("groups")
+            if groups is not None and (
+                not isinstance(groups, dict) or not groups or any(not isinstance(g, dict) for g in groups.values())
+            ):
+                return "'groups' must map group names to configuration mappings"
     elif rel == ".github/labeler.yml":
         if not cfg or any(
             not isinstance(k, str) or not k.strip() or not isinstance(v, list) or not v
@@ -231,6 +253,42 @@ def validate_yaml_files(repo_root: str = REPO_ROOT):
     return errors == 0
 
 
+def _iter_gha_expressions(text: str):
+    """Yield GitHub Actions expression bodies inside ${{ ... }}, respecting quoted strings."""
+    i, n = 0, len(text)
+    while i < n:
+        start = text.find("${{", i)
+        if start == -1:
+            break
+        pos = start + 3
+        in_quote = False
+        end = -1
+        while pos < n:
+            ch = text[pos]
+            if in_quote:
+                if ch == "'" and pos + 1 < n and text[pos + 1] == "'":
+                    pos += 2
+                    continue
+                if ch == "'":
+                    in_quote = False
+            elif ch == "'":
+                in_quote = True
+            elif ch == "}" and pos + 1 < n and text[pos + 1] == "}":
+                end = pos
+                break
+            pos += 1
+        if end == -1:
+            yield text[start + 3 :]
+            break
+        yield text[start + 3 : end]
+        i = end + 2
+
+
+def _has_untrusted_run_expr(run_cmd: str) -> bool:
+    """Return True if a run script embeds untrusted context expressions inline."""
+    return any(UNTRUSTED_EXPR_CONTEXT_RE.search(expr) for expr in _iter_gha_expressions(run_cmd))
+
+
 def _validate_single_workflow(wf_path: str, repo_root: str) -> int:
     rel_path = os.path.relpath(wf_path, repo_root)
     try:
@@ -256,6 +314,9 @@ def _validate_single_workflow(wf_path: str, repo_root: str) -> int:
     elif not isinstance(perms, dict) or perms == "write-all":
         print(f"  [FAIL] Overly broad or non-granular 'permissions:' in {rel_path}")
         errors += 1
+    elif any(str(v).lower() not in {"read", "none"} for v in perms.values()):
+        print(f"  [FAIL] Top-level 'permissions:' in {rel_path} must be read-only or empty '{{}}'; scope write permissions to individual jobs")
+        errors += 1
     else:
         print(f"  [OK] Security permissions verified in {rel_path}")
 
@@ -267,6 +328,15 @@ def _validate_single_workflow(wf_path: str, repo_root: str) -> int:
             print(f"  [FAIL] Invalid job or permissions in {rel_path}: {name}")
             errors += 1
             continue
+        job_perms = job.get("permissions", {})
+        if any(str(v).lower() not in ALLOWED_PERMISSION_LEVELS for v in job_perms.values()):
+            print(f"  [FAIL] Invalid job permission level in {rel_path}: {name}")
+            errors += 1
+        if not job.get("uses"):
+            timeout = job.get("timeout-minutes")
+            if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout <= 0:
+                print(f"  [FAIL] Missing or non-positive 'timeout-minutes' in {rel_path}: {name}")
+                errors += 1
         steps = job.get("steps", [])
         if not isinstance(steps, list) or (not steps and not job.get("uses")):
             print(f"  [FAIL] Missing steps or reusable workflow in {rel_path}: {name}")
@@ -282,6 +352,15 @@ def _validate_single_workflow(wf_path: str, repo_root: str) -> int:
             ):
                 print(f"  [FAIL] Unpinned action in {rel_path}: {action}")
                 errors += 1
+            if str(action).startswith("actions/checkout@"):
+                with_cfg = step.get("with")
+                if not isinstance(with_cfg, dict) or with_cfg.get("persist-credentials") is not False:
+                    print(f"  [FAIL] actions/checkout missing 'persist-credentials: false' in {rel_path}: {name}")
+                    errors += 1
+            run_cmd = step.get("run")
+            if isinstance(run_cmd, str) and _has_untrusted_run_expr(run_cmd):
+                print(f"  [FAIL] Untrusted inline expression in 'run:' script in {rel_path}: {name} (pass via env:)")
+                errors += 1
             if "pull_request_target" in events and (
                 "run" in step or (action and not str(action).startswith("actions/labeler@"))
             ):
@@ -290,7 +369,7 @@ def _validate_single_workflow(wf_path: str, repo_root: str) -> int:
     return errors
 
 
-def validate_workflows(repo_root: str = REPO_ROOT):
+def validate_workflows(repo_root: str = REPO_ROOT, *, template_mode: bool = True):
     log("2. Validating GitHub Actions Workflows")
     wf_dir = os.path.join(repo_root, ".github", "workflows")
     if not os.path.isdir(wf_dir):
@@ -298,10 +377,11 @@ def validate_workflows(repo_root: str = REPO_ROOT):
         return False
 
     errors = 0
-    for wf_name in EXPECTED_WORKFLOWS:
-        if not os.path.isfile(os.path.join(wf_dir, wf_name)):
-            print(f"  [FAIL] [Template convention] Missing expected workflow: .github/workflows/{wf_name}")
-            errors += 1
+    if template_mode:
+        for wf_name in EXPECTED_WORKFLOWS:
+            if not os.path.isfile(os.path.join(wf_dir, wf_name)):
+                print(f"  [FAIL] [Template convention] Missing expected workflow: .github/workflows/{wf_name}")
+                errors += 1
 
     root_real = os.path.realpath(repo_root)
     for entry in sorted(os.listdir(wf_dir)):
@@ -319,8 +399,10 @@ def _nonempty_str(val) -> bool:
     return isinstance(val, str) and bool(val.strip())
 
 
-def _validate_issue_config(config_path: str, repo_root: str) -> int:
+def _validate_issue_config(config_path: str, repo_root: str, *, template_mode: bool = True) -> int:
     rel = os.path.relpath(config_path, repo_root)
+    if not template_mode and not os.path.lexists(config_path):
+        return 0
     resolved, _, err = _resolve_repo_path(repo_root, rel, repo_root, require_file=True)
     if err:
         print(f"  [FAIL] Issue config {rel}: {err}")
@@ -332,11 +414,15 @@ def _validate_issue_config(config_path: str, repo_root: str) -> int:
         return 1
 
     errors = 0
-    if cfg.get("blank_issues_enabled") is not False:
-        print(f"  [FAIL] [Template convention] blank_issues_enabled is not false in {rel}")
+    if template_mode:
+        if cfg.get("blank_issues_enabled") is not False:
+            print(f"  [FAIL] [Template convention] blank_issues_enabled is not false in {rel}")
+            errors += 1
+        else:
+            print(f"  [OK] Blank issues disabled in {rel}")
+    elif "blank_issues_enabled" in cfg and not isinstance(cfg["blank_issues_enabled"], bool):
+        print(f"  [FAIL] [GitHub schema] blank_issues_enabled must be boolean in {rel}")
         errors += 1
-    else:
-        print(f"  [OK] Blank issues disabled in {rel}")
 
     links = cfg.get("contact_links")
     if links is not None:
@@ -355,7 +441,7 @@ def _validate_issue_config(config_path: str, repo_root: str) -> int:
     return errors
 
 
-def _validate_issue_form(form_path: str, repo_root: str) -> int:
+def _validate_issue_form(form_path: str, repo_root: str, *, template_mode: bool = True) -> int:
     rel = os.path.relpath(form_path, repo_root)
     resolved, _, err = _resolve_repo_path(repo_root, rel, repo_root, require_file=True)
     if err:
@@ -373,8 +459,12 @@ def _validate_issue_form(form_path: str, repo_root: str) -> int:
         errors += 1
 
     labels = fm.get("labels")
-    if not isinstance(labels, list) or not labels or not all(_nonempty_str(lbl) for lbl in labels):
-        print(f"  [FAIL] [Template convention] Invalid label references in {rel}")
+    if template_mode:
+        if not isinstance(labels, list) or not labels or not all(_nonempty_str(lbl) for lbl in labels):
+            print(f"  [FAIL] [Template convention] Invalid label references in {rel}")
+            errors += 1
+    elif labels is not None and (not isinstance(labels, list) or not all(_nonempty_str(lbl) for lbl in labels)):
+        print(f"  [FAIL] [GitHub schema] 'labels' must be a list of non-empty strings in {rel}")
         errors += 1
 
     body = fm.get("body")
@@ -448,36 +538,41 @@ def _validate_issue_form(form_path: str, repo_root: str) -> int:
     return errors
 
 
-def validate_issue_templates(repo_root: str = REPO_ROOT):
+def validate_issue_templates(repo_root: str = REPO_ROOT, *, template_mode: bool = True):
     log("3. Validating Issue Templates and Config")
     t_dir = os.path.join(repo_root, ".github", "ISSUE_TEMPLATE")
     if not os.path.isdir(t_dir):
-        print("  [FAIL] Missing issue template directory: .github/ISSUE_TEMPLATE")
-        return False
+        if template_mode:
+            print("  [FAIL] Missing issue template directory: .github/ISSUE_TEMPLATE")
+            return False
+        print("  [OK] No .github/ISSUE_TEMPLATE directory present.")
+        return True
 
-    errors = _validate_issue_config(os.path.join(t_dir, "config.yml"), repo_root)
+    errors = _validate_issue_config(os.path.join(t_dir, "config.yml"), repo_root, template_mode=template_mode)
     yaml_forms = set()
     for entry in sorted(os.listdir(t_dir)):
         if entry.endswith(".md"):
-            print(f"  [FAIL] [Template convention] Unexpected Markdown issue template alongside YAML forms: .github/ISSUE_TEMPLATE/{entry}")
-            errors += 1
+            if template_mode:
+                print(f"  [FAIL] [Template convention] Unexpected Markdown issue template alongside YAML forms: .github/ISSUE_TEMPLATE/{entry}")
+                errors += 1
         elif entry != "config.yml" and entry.endswith((".yml", ".yaml")):
             yaml_forms.add(entry)
-            errors += _validate_issue_form(os.path.join(t_dir, entry), repo_root)
+            errors += _validate_issue_form(os.path.join(t_dir, entry), repo_root, template_mode=template_mode)
 
-    for expected in EXPECTED_ISSUE_FORMS:
-        if expected not in yaml_forms:
-            print(f"  [FAIL] [Template convention] Missing issue form: .github/ISSUE_TEMPLATE/{expected}")
-            errors += 1
+    if template_mode:
+        for expected in EXPECTED_ISSUE_FORMS:
+            if expected not in yaml_forms:
+                print(f"  [FAIL] [Template convention] Missing issue form: .github/ISSUE_TEMPLATE/{expected}")
+                errors += 1
     return errors == 0
 
 
-def validate_agent_skills(repo_root: str = REPO_ROOT):
+def validate_agent_skills(repo_root: str = REPO_ROOT, *, template_mode: bool = True):
     log("4. Validating Agent Skills")
     s_dir = os.path.join(repo_root, ".agents", "skills")
     errors = 0
     root_real = os.path.realpath(repo_root)
-    discovered = set(EXPECTED_SKILLS)
+    discovered = set(EXPECTED_SKILLS) if template_mode else set()
 
     if os.path.isdir(s_dir):
         for entry in os.scandir(s_dir):
@@ -707,6 +802,11 @@ def _validate_svg_asset(svg_real: str, rel_disp: str) -> int:
     if any(not math.isfinite(v) for v in vals) or vals[2] <= 0 or vals[3] <= 0 or len(list(root)) == 0:
         print(f"  [FAIL] SVG has non-positive dimensions or empty content: {rel_disp}")
         return 1
+    for elem in root.iter():
+        tag_name = elem.tag.rsplit("}", 1)[-1].lower()
+        if tag_name == "script" or any(attr.lower().startswith("on") for attr in elem.attrib):
+            print(f"  [FAIL] SVG contains unsafe script or event handler: {rel_disp}")
+            return 1
     return 0
 
 
@@ -724,26 +824,27 @@ def _validate_local_image(base_dir: str, raw_ref: str, src_rel: str, repo_root: 
     return 0
 
 
-def validate_markdown_links(repo_root: str = REPO_ROOT):
+def validate_markdown_links(repo_root: str = REPO_ROOT, *, template_mode: bool = True):
     log("5. Validating Markdown Links, Anchors, and Image Assets")
     md_files, walk_errors = _walk_repo_files(repo_root, (".md",))
     errors = len(walk_errors)
     for err in walk_errors:
         print(f"  [FAIL] {err}")
 
-    for req_name in ("AGENTS.md", "CLAUDE.md"):
-        if not os.path.isfile(os.path.join(repo_root, req_name)):
-            print(f"  [FAIL] [Template convention] Missing {req_name}")
-            errors += 1
-    claude_path = os.path.join(repo_root, "CLAUDE.md")
-    if os.path.isfile(claude_path):
-        try:
-            if _read_text(claude_path, repo_root).strip() != "@AGENTS.md":
-                print("  [FAIL] [Template convention] CLAUDE.md must import AGENTS.md")
+    if template_mode:
+        for req_name in ("AGENTS.md", "CLAUDE.md"):
+            if not os.path.isfile(os.path.join(repo_root, req_name)):
+                print(f"  [FAIL] [Template convention] Missing {req_name}")
                 errors += 1
-        except Exception as e:
-            print(f"  [FAIL] Failed reading CLAUDE.md: {e}")
-            errors += 1
+        claude_path = os.path.join(repo_root, "CLAUDE.md")
+        if os.path.isfile(claude_path):
+            try:
+                if _read_text(claude_path, repo_root).strip() != "@AGENTS.md":
+                    print("  [FAIL] [Template convention] CLAUDE.md must import AGENTS.md")
+                    errors += 1
+            except Exception as e:
+                print(f"  [FAIL] Failed reading CLAUDE.md: {e}")
+                errors += 1
 
     anchor_cache, file_docs = {}, []
     seen_real = set()
@@ -810,25 +911,64 @@ def validate_markdown_links(repo_root: str = REPO_ROOT):
                     print(f"  [FAIL] Broken heading anchor in {rel_src} -> {target}")
                     errors += 1
 
-    if readme_parser is None:
-        print("  [FAIL] [Template convention] Missing README.md")
-        errors += 1
-    else:
-        has_dark = any(any(c.endswith(".svg") for c in srcs) for srcs in readme_parser.picture_dark_sources)
-        has_light = any(img["src"].endswith(".svg") for img in readme_parser.picture_fallback_imgs)
-        if not (has_dark and has_light):
-            print("  [FAIL] [Template convention] README.md missing theme-aware <picture> SVG logo (dark <source> + fallback <img>)")
+    if template_mode:
+        if readme_parser is None:
+            print("  [FAIL] [Template convention] Missing README.md")
             errors += 1
-        has_slack = any(
-            img["src"].endswith(".svg") and ("slack" in img["src"].lower() or "slack" in img["alt"].lower())
-            for img in readme_parser.images
-        )
-        if not has_slack:
-            print("  [FAIL] [Template convention] README.md missing Slack mark SVG <img>")
-            errors += 1
+        else:
+            has_dark = any(any(c.endswith(".svg") for c in srcs) for srcs in readme_parser.picture_dark_sources)
+            has_light = any(img["src"].endswith(".svg") for img in readme_parser.picture_fallback_imgs)
+            if not (has_dark and has_light):
+                print("  [FAIL] [Template convention] README.md missing theme-aware <picture> SVG logo (dark <source> + fallback <img>)")
+                errors += 1
+            has_slack = any(
+                img["src"].endswith(".svg") and ("slack" in img["src"].lower() or "slack" in img["alt"].lower())
+                for img in readme_parser.images
+            )
+            if not has_slack:
+                print("  [FAIL] [Template convention] README.md missing Slack mark SVG <img>")
+                errors += 1
 
     if errors == 0:
         print(f"  [OK] Verified {len(file_docs)} Markdown files, heading anchors, and {len(seen_svgs)} SVG assets.")
+    return errors == 0
+
+
+def validate_generated_hygiene(repo_root: str = REPO_ROOT):
+    """Ensure generated repositories replaced template-specific self-references."""
+    log("6. Validating Generated Repository Configuration")
+    errors = 0
+    config_rel = os.path.join(".github", "ISSUE_TEMPLATE", "config.yml")
+    config_resolved, _, err = _resolve_repo_path(repo_root, config_rel, repo_root, require_file=True)
+    if err is None:
+        try:
+            cfg = parse_single_mapping(config_resolved)
+            for item in cfg.get("contact_links") or []:
+                if isinstance(item, dict) and TEMPLATE_REPO_SLUG in str(item.get("url", "")):
+                    print(
+                        f"  [FAIL] {config_rel} still points to '{TEMPLATE_REPO_SLUG}'; "
+                        "run 'python3 scripts/init.py' or update the security policy URL."
+                    )
+                    errors += 1
+        except Exception:
+            pass  # YAML/schema errors already reported by earlier checks.
+
+    codeql_rel = os.path.join(".github", "workflows", "codeql-analysis.yml")
+    codeql_resolved, _, codeql_err = _resolve_repo_path(repo_root, codeql_rel, repo_root, require_file=True)
+    if codeql_err is None:
+        try:
+            content = _read_text(codeql_resolved, repo_root)
+            if TEMPLATE_REPO_SLUG in content:
+                print(
+                    f"  [FAIL] {codeql_rel} still references '{TEMPLATE_REPO_SLUG}'; "
+                    "run 'python3 scripts/init.py' or remove the template-only repository fallback."
+                )
+                errors += 1
+        except Exception:
+            pass
+
+    if errors == 0:
+        print("  [OK] No stale template repository URLs or conditions found in generated configs.")
     return errors == 0
 
 
@@ -839,16 +979,25 @@ def main(argv=None):
         default=REPO_ROOT,
         help="Repository root directory to validate (defaults to repository parent of scripts/).",
     )
+    parser.add_argument(
+        "--mode",
+        choices=("template", "generated"),
+        default="template",
+        help="Validation mode: 'template' enforces template defaults; 'generated' checks generic repo health and stale template references.",
+    )
     args = parser.parse_args(argv)
     repo_root = os.path.abspath(args.repo_root)
+    template_mode = args.mode == "template"
 
-    print("Running repository template static checks...")
+    print(f"Running repository static checks (mode: {args.mode})...")
     success = True
     success &= validate_yaml_files(repo_root)
-    success &= validate_workflows(repo_root)
-    success &= validate_issue_templates(repo_root)
-    success &= validate_agent_skills(repo_root)
-    success &= validate_markdown_links(repo_root)
+    success &= validate_workflows(repo_root, template_mode=template_mode)
+    success &= validate_issue_templates(repo_root, template_mode=template_mode)
+    success &= validate_agent_skills(repo_root, template_mode=template_mode)
+    success &= validate_markdown_links(repo_root, template_mode=template_mode)
+    if not template_mode:
+        success &= validate_generated_hygiene(repo_root)
 
     log("Validation Summary")
     if success:

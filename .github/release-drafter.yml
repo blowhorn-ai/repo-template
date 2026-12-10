@@ -18,6 +18,7 @@ categories:
       - "area/tests"
   - title: "📦 Dependencies"
     labels:
+      - "dependencies"
       - "pr/dependencies"
 change-template: "- $TITLE (#$NUMBER) @$AUTHOR"
 template: |
