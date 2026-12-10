@@ -6,7 +6,7 @@
     </picture>
   </a>
 
-  <h1>Blowhorn AI Repository Template</h1>
+  <h1>Repository Template</h1>
 
   <p>
     <strong>A production-ready, AI-native GitHub repository template with hardened workflows, contributor governance, and portable developer tooling.</strong>
@@ -31,21 +31,25 @@
 
 ## Why This Template
 
-Setting up a new repository repeatedly means recreating CI hardening, issue intake forms, security policies, dependency hygiene, and coding-agent rules from scratch. `blowhorn-ai/repo-template` provides a single-root, verified baseline you can adopt immediately—and adapt without inheriting cross-repo coupling.
+Setting up a new repository repeatedly means recreating CI hardening, issue intake forms, security policies, dependency hygiene, and coding-agent rules from scratch. `blowhorn-ai/repo-template` provides a single-root, verified baseline you can adopt immediately—and customize cleanly via a stdlib-only initializer without cross-repo coupling.
 
-- **Hardened by default**: Least-privilege `permissions:`, 40-character SHA-pinned actions, `persist-credentials: false`, safe `pull_request_target` patterns, and environment-quoted inputs.
-- **Zero-secret baseline**: Freshly generated repositories pass baseline CI (`ci.yml`) out of the box without requiring secrets, tokens, or repository variables; optional workflows stay gated until you opt in.
+- **Hardened by default**: Top-level read-only or `{}` `permissions:`, job-scoped write access, 40-character SHA-pinned actions, `persist-credentials: false`, positive `timeout-minutes`, environment-quoted inputs, and PR dependency review.
+- **Zero-secret baseline**: Freshly generated repositories pass baseline CI (`ci.yml`) and generated-repo validation (`--mode generated`) without secrets or custom variables; optional workflows stay gated until you opt in.
 - **AI-native out of the box**: Canonical [`AGENTS.md`](AGENTS.md) instructions, automatic Claude Code compatibility via [`CLAUDE.md`](CLAUDE.md), and five focused skills in [`.agents/skills/`](.agents/skills/).
 - **Contributor-ready governance**: Structured YAML issue forms, PR checklist, Developer Certificate of Origin (DCO) sign-off guidance, Security Policy, and Code of Conduct.
 
 ## Quick Start
 
-### Create a New Repository
+### Create and Initialize a New Repository
 
 1. Select **[Use this template](https://github.com/blowhorn-ai/repo-template/generate)** on GitHub to create a new repository from the default branch.
 2. Clone your new repository locally and record the source `repo-template` commit SHA (`git rev-parse HEAD`) for future selective upgrades.
-3. Run the baseline verification checks below before making changes.
-4. Follow the **[Getting Started Guide](docs/getting-started.md)** to customize project identity, language CI, labels, and optional workflows.
+3. Run the stdlib-only initializer (preview first, then apply) to update repository URLs, default branch triggers, branding, and optional workflows:
+   ```bash
+   python3 scripts/init.py --dry-run
+   python3 scripts/init.py
+   ```
+4. Follow the **[Getting Started Guide](docs/getting-started.md)** for full options, file disposition, label checks, and branch protection.
 
 ### Verify the Template
 
@@ -58,17 +62,17 @@ python3 -m pip install -r requirements-dev.txt
 make check
 ```
 
-See [Local Checks](CONTRIBUTING.md#local-checks) to run validation and tests directly without Make.
+Generated repositories that keep generic static checks without template-only branding or file-list rules can run `make validate-generated` (`python3 scripts/validate.py --mode generated`). See [Local Checks](CONTRIBUTING.md#local-checks) to run checks directly without Make.
 
 ## What's Included
 
 | Area | Files | Purpose |
 | --- | --- | --- |
-| **Baseline & Optional CI** | [`.github/workflows/`](.github/workflows/) | Repository checks (`ci.yml`), template validation, and gated triage, release, CodeQL, Slack, and container workflows |
+| **Baseline & Optional CI** | [`.github/workflows/`](.github/workflows/) | Repository checks (`ci.yml`), dependency review, template/generated validation, and gated triage, release, CodeQL, Slack, and container workflows |
 | **Issue & PR Intake** | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/), [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) | Four structured YAML issue forms, HTTPS chooser config, and a concise PR checklist |
 | **AI Coding Agents** | [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), [`.agents/skills/`](.agents/skills/) | Single-source agent instructions, Claude compatibility import, and five task skills |
-| **Static Checks & Tests** | [`scripts/validate.py`](scripts/validate.py), [`tests/test_validation.py`](tests/test_validation.py), [`Makefile`](Makefile) | PyYAML schema checks, workflow security checks, link/anchor checks, and unit tests |
-| **Dependency & Triage Config** | [`.github/dependabot.yml`](.github/dependabot.yml), [`.github/labeler.yml`](.github/labeler.yml), [`.github/release-drafter.yml`](.github/release-drafter.yml), [`.editorconfig`](.editorconfig) | Weekly dependency updates, path-based PR labels, draft release notes, and editor defaults |
+| **Initialization & Static Checks** | [`scripts/init.py`](scripts/init.py), [`scripts/validate.py`](scripts/validate.py), `tests/test_validation.py`, [`Makefile`](Makefile) | Atomic stdlib-only repo initializer, template/generated static validation, and regression tests |
+| **Dependency & Triage Config** | [`.github/dependabot.yml`](.github/dependabot.yml), [`.github/labeler.yml`](.github/labeler.yml), [`.github/release-drafter.yml`](.github/release-drafter.yml), [`.editorconfig`](.editorconfig) | Weekly grouped dependency updates with cooldowns, path-based PR labels, draft release notes, and editor defaults |
 | **Governance & Security** | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`LICENSE`](LICENSE) | DCO sign-off workflow, private vulnerability reporting, community standards, and Apache-2.0 license |
 
 ## Developer Journey
@@ -77,13 +81,13 @@ Follow this path from creating a repository with **Use this template** to shippi
 
 ```mermaid
 flowchart LR
-  A["1. Use this template"] --> B["2. Clone and run make check"]
-  B --> C["3. Customize identity and CI"]
-  C --> D["4. Enable optional workflows"]
+  A["1. Use this template"] --> B["2. Run scripts/init.py"]
+  B --> C["3. Validate with --mode generated"]
+  C --> D["4. Customize CI and integrations"]
   D --> E["5. Verify PR and protect branch"]
 ```
 
-Generated repositories own their own history and configuration independently. When your project CI is established, you can retire template-only validation files or selectively port upstream template improvements using the [Upgrade Guide](docs/setup.md#review-template-updates).
+Generated repositories own their own history independently. Run `python3 scripts/init.py --retire-template-tests` to switch `Makefile` and CI to generic `--mode generated` checks, retire validation completely once your own CI covers it, or selectively port upstream template improvements via the [Upgrade Guide](docs/setup.md#review-template-updates).
 
 ## AI-Native Development
 
@@ -100,14 +104,14 @@ This repository treats coding-agent guidance as maintained source configuration 
 | `testing` | Write and run isolated unit/integration tests | [`SKILL.md`](.agents/skills/testing/SKILL.md) |
 | `code-review` | Review diffs for regressions, security, tests, and DCO compliance | [`SKILL.md`](.agents/skills/code-review/SKILL.md) |
 
-Human review and `git commit -s` DCO sign-off are required for all agent-assisted changes. Update [`AGENTS.md`](AGENTS.md) with your project's build, lint, and test commands when creating a new repository.
+Human review and `git commit -s` DCO sign-off are required for all agent-assisted changes. [`scripts/init.py`](scripts/init.py) updates repository identity in [`AGENTS.md`](AGENTS.md); also add your project's build, lint, and test commands there after creating a new repository.
 
 ## Documentation
 
 | Guide | Audience | Covers |
 | --- | --- | --- |
-| **[Getting Started Guide](docs/getting-started.md)** | New repository adopters | First-run setup, file disposition (keep/customize/retire), branding updates, and branch protection |
-| **[Setup & Maintenance Guide](docs/setup.md)** | Template maintainers & upgraders | Maintaining `repo-template` at single root and selectively porting upstream template updates |
+| **[Getting Started Guide](docs/getting-started.md)** | New repository adopters | First-run setup, `scripts/init.py` usage, file disposition, retiring template tests, and branch protection |
+| **[Setup & Maintenance Guide](docs/setup.md)** | Template maintainers & upgraders | Maintaining `repo-template`, `--mode template` vs. `--mode generated`, and selective upstream upgrades |
 | **[Workflow Policy](docs/workflow-policy.md)** | Maintainers & CI authors | Default vs. opt-in workflows (`ENABLE_*`), triggers, permissions, secrets, and security rules |
 | **[Issue Templates & Labels](docs/templates-and-labels.md)** | Maintainers & triage owners | YAML issue forms, chooser config, PR template, and organization-owned label conventions |
 
@@ -125,6 +129,6 @@ Contributors working directly on `blowhorn-ai/repo-template` must keep template 
 - **Contributing**: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - **Code of Conduct**: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 - **Security Policy**: [`SECURITY.md`](SECURITY.md) (report vulnerabilities privately to `security@blowhorn.ai`)
-- **Documentation**: [Blowhorn Documentation](https://blowhorn.ai/docs/)
+- [Blowhorn Documentation](https://blowhorn.ai/docs/)
 
 Licensed under the [Apache License 2.0](LICENSE). Replace the Blowhorn logos in [`.github/readme/images/`](.github/readme/images/) and community links if adapting this template outside Blowhorn AI.
