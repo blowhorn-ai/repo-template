@@ -3,13 +3,13 @@
 
   <h1>Repository Template</h1>
 
-  <p><strong>Hardened CI, standardized governance, and AI-native workflows - ready in minutes.</strong></p>
+  <p>Hardened CI, standardized governance, and AI-native workflows - ready in minutes.</p>
 
   <!-- template-cta:start -->
   <p><a href="https://github.com/blowhorn-ai/repo-template/generate"><img src=".github/readme/images/cta-use-template.svg" width="180" height="38" alt="Use this template"></a>&nbsp;&nbsp;<a href="docs/getting-started.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/cta-getting-started-on-dark.svg"><img src=".github/readme/images/cta-getting-started.svg" width="168" height="38" alt="Getting Started Guide"></picture></a></p>
   <!-- template-cta:end -->
 
-  <p><a href="#quick-start">Quick Start</a> &middot; <a href="#developer-journey">Developer Journey</a> &middot; <a href="#whats-included">What's Included</a> &middot; <a href="#ai-native-development">AI Agents</a> &middot; <a href="#documentation">Documentation</a></p>
+  <p><a href="#quick-start">Quick Start</a> &middot; <a href="#developer-journey">Journey</a> &middot; <a href="#whats-included">Included</a> &middot; <a href="#ai-native-development">AI Agents</a> &middot; <a href="#documentation">Docs</a></p>
 </div>
 
 ---
@@ -33,10 +33,10 @@
 
 ### Verify the Template
 
-Run `make check` on the template repo or `make validate-generated` in a generated repo (Python 3 and Make, no credentials needed).
+Run `make check` on the template repo or `make validate-generated` in a generated repo.
 
 <details>
-<summary>Show local verification setup</summary>
+<summary>Show local verification setup (Python 3 + Make, no credentials needed)</summary>
 
 ```bash
 python3 -m venv .venv
@@ -70,14 +70,14 @@ Switch permanently to generic checks with `python3 scripts/init.py --retire-temp
 
 ## What's Included
 
-| Component | Location | Purpose |
-| --- | --- | --- |
-| **Workflows** | [`.github/workflows/`](.github/workflows/) | Baseline CI, dependency review, validation, and opt-in automation |
-| **Issue & PR Intake** | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/), [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) | Four structured YAML issue forms and PR checklist |
-| **AI Agent Setup** | [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), [`.agents/skills/`](.agents/skills/) | Single-source instructions, Claude import, and five skills |
-| **Init & Validation** | [`scripts/init.py`](scripts/init.py), [`scripts/validate.py`](scripts/validate.py), [`Makefile`](Makefile) | Atomic initializer, dual-mode static checks, and unit tests |
-| **Repo Config** | [`.github/dependabot.yml`](.github/dependabot.yml), [`.github/labeler.yml`](.github/labeler.yml), [`.github/release-drafter.yml`](.github/release-drafter.yml) | Weekly grouped dependency updates, path labels, and release drafts |
-| **Policies** | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`LICENSE`](LICENSE) | DCO workflow, private vulnerability reporting, CoC, and Apache-2.0 |
+| Component | What You Get |
+| --- | --- |
+| **[Workflows & CI](.github/workflows/)** | Baseline CI, PR dependency review, dual-mode validation, and gated automation |
+| **[Issue & PR Forms](.github/ISSUE_TEMPLATE/)** | Four YAML issue forms, chooser config, and [PR checklist](.github/PULL_REQUEST_TEMPLATE.md) |
+| **[AI Agent Setup](AGENTS.md)** | Canonical instructions, [`CLAUDE.md`](CLAUDE.md) import, and [five task skills](.agents/skills/) |
+| **[Init & Validation](scripts/init.py)** | Stdlib initializer, [`validate.py`](scripts/validate.py), [`Makefile`](Makefile), and unit tests |
+| **[Automation Config](.github/dependabot.yml)** | Weekly Dependabot updates, [path labeler](.github/labeler.yml), and [release drafter](.github/release-drafter.yml) |
+| **[Policies & License](CONTRIBUTING.md)** | DCO workflow, [Security Policy](SECURITY.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Apache-2.0](LICENSE) |
 
 ## AI-Native Development
 
@@ -104,12 +104,14 @@ All agent-assisted contributions require human review and `git commit -s` DCO si
 
 <p>
   <a href="https://slack.layer5.io"><img src=".github/readme/images/slack-mark.svg" width="24" height="24" align="absmiddle" alt="Slack"></a>
-  &nbsp;<a href="https://slack.layer5.io"><strong>Join Layer5 Slack</strong></a> to ask setup questions and connect with Blowhorn contributors.
+  &nbsp;<a href="https://slack.layer5.io"><strong>Join Layer5 Slack</strong></a> - Ask setup questions and connect with Blowhorn contributors.
 </p>
 
-- **Contributing**: [`CONTRIBUTING.md`](CONTRIBUTING.md) (see [Setup & Maintenance](docs/setup.md) when editing the template)
-- **Code of Conduct**: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
-- **Security**: [`SECURITY.md`](SECURITY.md) (`security@blowhorn.ai`)
+- **Contributing** - [`CONTRIBUTING.md`](CONTRIBUTING.md) (see [Setup & Maintenance](docs/setup.md) when editing the template)
+- **Code of Conduct** - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+- **Security** - [`SECURITY.md`](SECURITY.md) (`security@blowhorn.ai`)
 - [Blowhorn Documentation](https://blowhorn.ai/docs/)
+
+---
 
 Licensed under the [Apache License 2.0](LICENSE). Replace the logos in [`.github/readme/images/`](.github/readme/images/) and community links when adapting outside Blowhorn AI.
