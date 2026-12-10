@@ -794,6 +794,8 @@ fi
         self.assertIn("<h1>Widget Service</h1>", readme_text)
         self.assertNotIn("blowhorn-lockup-horizontal", readme_text)
         self.assertNotIn("cta-use-template", readme_text)
+        self.assertNotIn("hero-specs", readme_text)
+        self.assertNotIn("template-showcase", readme_text)
         self.assertNotIn("slack.layer5.io", readme_text)
         self.assertNotIn("blowhorn.ai/docs", readme_text)
 

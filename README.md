@@ -7,18 +7,25 @@
 
   <!-- template-cta:start -->
   <p><a href="https://github.com/blowhorn-ai/repo-template/generate"><img src=".github/readme/images/cta-use-template.svg" width="180" height="38" alt="Use this template"></a>&nbsp;&nbsp;<a href="docs/getting-started.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/cta-getting-started-on-dark.svg"><img src=".github/readme/images/cta-getting-started.svg" width="168" height="38" alt="Getting Started Guide"></picture></a></p>
-  <!-- template-cta:end -->
 
-  <p><a href="#quick-start">Quick Start</a> &middot; <a href="#developer-journey">Journey</a> &middot; <a href="#whats-included">Included</a> &middot; <a href="#ai-native-development">AI Agents</a> &middot; <a href="#documentation">Docs</a></p>
+  <p><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/hero-specs-on-dark.svg"><img src=".github/readme/images/hero-specs.svg" width="564" height="28" alt="Apache-2.0, Zero-Secret CI, Stdlib init.py, and AGENTS plus CLAUDE.md"></picture></p>
+  <!-- template-cta:end -->
 </div>
 
----
+<!-- template-showcase:start -->
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/template-showcase-on-dark.svg">
+    <img src=".github/readme/images/template-showcase.svg" width="780" alt="Three-step Blowhorn Repository Template flow: Step 01 Create and Initialize, Step 02 Verify Baseline CI, Step 03 Ship with AI and Policy">
+  </picture>
+</div>
+<!-- template-showcase:end -->
 
 ## Why This Template
 
-- **Secure CI defaults** - Least-privilege permissions, SHA-pinned actions, and automated PR dependency review.
-- **Ready out of the box** - Baseline checks pass with zero secrets; optional automation stays off until enabled.
-- **Zero-dependency setup** - Built-in Python initializer updates URLs, branch triggers, and branding safely.
+- **Security-first CI** - Least-privilege permissions, SHA-pinned actions, and automated PR dependency review.
+- **Zero-secret baseline** - Baseline checks pass immediately; optional workflows stay dormant until enabled.
+- **Atomic initializer** - Stdlib-only `scripts/init.py` updates repo URLs, branches, and branding with rollback safety.
 - **AI-native & governed** - Canonical [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) rules, five skills, YAML forms, and DCO.
 
 ## Quick Start
@@ -30,6 +37,9 @@
    python3 scripts/init.py             # apply configuration
    ```
 3. Follow the **[Getting Started Guide](docs/getting-started.md)** to customize language CI, labels, and branch protection.
+
+> [!TIP]
+> **Zero extra packages required to initialize:** `scripts/init.py` uses Python's standard library only, validates every input, writes atomically, and rolls back automatically if any step fails.
 
 ### Verify the Template
 
@@ -49,6 +59,17 @@ See [Local Checks](CONTRIBUTING.md#local-checks) to run checks directly without 
 
 </details>
 
+## What's Included
+
+| Component | What You Get |
+| --- | --- |
+| **[Workflows & CI](.github/workflows/)** | Baseline CI, PR dependency review, dual-mode validation, and gated automation |
+| **[Issue & PR Forms](.github/ISSUE_TEMPLATE/)** | Four YAML issue forms, chooser config, and [PR checklist](.github/PULL_REQUEST_TEMPLATE.md) |
+| **[AI Agent Setup](AGENTS.md)** | Canonical instructions, [`CLAUDE.md`](CLAUDE.md) import, and [five task skills](.agents/skills/) |
+| **[Init & Validation](scripts/init.py)** | Stdlib initializer, [`validate.py`](scripts/validate.py), [`Makefile`](Makefile), and unit tests |
+| **[Automation Config](.github/dependabot.yml)** | Weekly Dependabot updates, [path labeler](.github/labeler.yml), and [release drafter](.github/release-drafter.yml) |
+| **[Policies & License](CONTRIBUTING.md)** | DCO workflow, [Security Policy](SECURITY.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Apache-2.0](LICENSE) |
+
 ## Developer Journey
 
 ```mermaid
@@ -66,18 +87,8 @@ flowchart LR
   linkStyle default stroke:#6E7781,stroke-width:2px
 ```
 
-Switch permanently to generic checks with `python3 scripts/init.py --retire-template-tests`, or port upstream improvements via the [Upgrade Guide](docs/setup.md#review-template-updates).
-
-## What's Included
-
-| Component | What You Get |
-| --- | --- |
-| **[Workflows & CI](.github/workflows/)** | Baseline CI, PR dependency review, dual-mode validation, and gated automation |
-| **[Issue & PR Forms](.github/ISSUE_TEMPLATE/)** | Four YAML issue forms, chooser config, and [PR checklist](.github/PULL_REQUEST_TEMPLATE.md) |
-| **[AI Agent Setup](AGENTS.md)** | Canonical instructions, [`CLAUDE.md`](CLAUDE.md) import, and [five task skills](.agents/skills/) |
-| **[Init & Validation](scripts/init.py)** | Stdlib initializer, [`validate.py`](scripts/validate.py), [`Makefile`](Makefile), and unit tests |
-| **[Automation Config](.github/dependabot.yml)** | Weekly Dependabot updates, [path labeler](.github/labeler.yml), and [release drafter](.github/release-drafter.yml) |
-| **[Policies & License](CONTRIBUTING.md)** | DCO workflow, [Security Policy](SECURITY.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Apache-2.0](LICENSE) |
+> [!NOTE]
+> Switch permanently to generic checks with `python3 scripts/init.py --retire-template-tests`, or port upstream improvements selectively via the [Upgrade Guide](docs/setup.md#review-template-updates).
 
 ## AI-Native Development
 

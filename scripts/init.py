@@ -229,6 +229,13 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
             count=1,
             flags=re.DOTALL,
         )
+        updated = re.sub(
+            r"[ \t]*<!-- template-showcase:start -->.*?<!-- template-showcase:end -->[ \t]*\n\n?",
+            "",
+            updated,
+            count=1,
+            flags=re.DOTALL,
+        )
     if external_brand:
         updated = re.sub(
             r'\s*<a href="https://blowhorn\.ai/">\s*<picture>.*?</picture>\s*</a>\s*\n',
