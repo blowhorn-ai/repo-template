@@ -793,6 +793,8 @@ fi
         readme_text = self._path("README.md").read_text(encoding="utf-8")
         self.assertIn("<h1>Widget Service</h1>", readme_text)
         self.assertNotIn("blowhorn-lockup-horizontal", readme_text)
+        self.assertNotIn("cta-use-template", readme_text)
+        self.assertNotIn("template-overview", readme_text)
         self.assertNotIn("slack.layer5.io", readme_text)
         self.assertNotIn("blowhorn.ai/docs", readme_text)
 

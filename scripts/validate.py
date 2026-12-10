@@ -916,8 +916,14 @@ def validate_markdown_links(repo_root: str = REPO_ROOT, *, template_mode: bool =
             print("  [FAIL] [Template convention] Missing README.md")
             errors += 1
         else:
-            has_dark = any(any(c.endswith(".svg") for c in srcs) for srcs in readme_parser.picture_dark_sources)
-            has_light = any(img["src"].endswith(".svg") for img in readme_parser.picture_fallback_imgs)
+            has_dark = any(
+                any("blowhorn" in c.lower() and c.endswith(".svg") for c in srcs)
+                for srcs in readme_parser.picture_dark_sources
+            )
+            has_light = any(
+                "blowhorn" in img["src"].lower() and img["src"].endswith(".svg")
+                for img in readme_parser.picture_fallback_imgs
+            )
             if not (has_dark and has_light):
                 print("  [FAIL] [Template convention] README.md missing theme-aware <picture> SVG logo (dark <source> + fallback <img>)")
                 errors += 1
