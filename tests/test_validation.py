@@ -851,6 +851,38 @@ fi
         self.assertEqual(rerun.returncode, 0, msg=rerun.stdout + rerun.stderr)
         self.assertIn("No changes needed.", rerun.stdout)
 
+        # Dropping workflows linked from docs/getting-started.md must unlink them cleanly for --mode generated.
+        drop_docs = subprocess.run(
+            [
+                sys.executable,
+                str(self._path("scripts/init.py")),
+                "--repo-root",
+                self.tmp_root,
+                "--owner-repo",
+                "acme/widget-service",
+                "--default-branch",
+                "main",
+                "--drop-workflows",
+                "codeql-analysis,release-drafter",
+                "--non-interactive",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(drop_docs.returncode, 0, msg=drop_docs.stdout + drop_docs.stderr)
+        self.assertFalse(self._path(".github/workflows/codeql-analysis.yml").exists())
+        self.assertFalse(self._path(".github/workflows/release-drafter.yml").exists())
+        gs_text = self._path("docs/getting-started.md").read_text(encoding="utf-8")
+        self.assertNotIn("codeql-analysis.yml)", gs_text)
+        self.assertNotIn("release-drafter.yml)", gs_text)
+
+        post_drop = subprocess.run(
+            [sys.executable, str(self._path("scripts/validate.py")), "--repo-root", self.tmp_root, "--mode", "generated"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(post_drop.returncode, 0, msg=post_drop.stdout + post_drop.stderr)
+
     def test_init_guards_git_detection_and_input_validation(self):
         # Guard against modifying the template repository itself without --force.
         with self.assertRaises(RuntimeError):

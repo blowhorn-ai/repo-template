@@ -8,7 +8,7 @@ body:
     attributes:
       label: Affected Documentation Page or File
       description: Specify the file path, section, or URL that needs attention.
-      placeholder: "Example: README.md or docs/setup.md"
+      placeholder: "Example: README.md, docs/getting-started.md, or docs/setup.md"
     validations:
       required: true
 

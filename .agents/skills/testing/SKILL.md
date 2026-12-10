@@ -11,7 +11,7 @@ Activate when reproducing a defect, adding regression tests, selecting verificat
 
 ## What to Inspect
 
-- `Makefile` targets (`make check`, `make validate`, `make test`), `scripts/validate.py`, `tests/`, and documented commands in `AGENTS.md` or `CONTRIBUTING.md`.
+- `Makefile` targets (`make check`, `make validate`, `make validate-generated`, `make test`), `scripts/validate.py`, `scripts/init.py`, `tests/`, and documented commands in `AGENTS.md` or `CONTRIBUTING.md`.
 - Public interfaces, validation rules, error paths, and edge-case inputs of the code under test.
 
 ## Procedure

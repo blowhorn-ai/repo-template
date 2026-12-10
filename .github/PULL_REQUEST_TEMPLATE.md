@@ -8,7 +8,7 @@
 
 ## Verification and Testing
 
-<!-- List the commands you ran, observed results, and any checks that still require hosted verification. -->
+<!-- List the exact commands you ran (for example, make check), observed results, and any checks that still require hosted verification. -->
 
 ## Screenshots or Recordings
 

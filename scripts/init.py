@@ -384,6 +384,7 @@ def initialize_repository(
     if drop_list:
         for doc_rel in (
             "README.md",
+            "docs/getting-started.md",
             "docs/setup.md",
             "docs/templates-and-labels.md",
             "docs/workflow-policy.md",

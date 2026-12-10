@@ -11,7 +11,7 @@ Activate when editing `README.md`, `CONTRIBUTING.md`, `docs/`, templates, or inl
 
 ## What to Inspect
 
-- Canonical owner for the topic (`README.md` for overview/quickstart; `docs/` for detailed guides; `CONTRIBUTING.md` for contributor workflow).
+- Canonical owner for the topic (`README.md` for overview/quickstart; `docs/getting-started.md` for new-repository onboarding; `docs/setup.md` for template maintenance and upgrades; `docs/workflow-policy.md` for workflows; `docs/templates-and-labels.md` for forms and labels; `CONTRIBUTING.md` for contributor workflow).
 - Underlying code, `Makefile`, YAML workflows, and `.github/readme/images/` assets referenced by the documentation.
 
 ## Procedure
