@@ -2,6 +2,8 @@
 
 Thank you for contributing. All participants are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
+> Starting a **new repository** from this template? See the [Getting Started Guide](docs/getting-started.md) instead of opening template pull requests against `repo-template`.
+
 ## Getting Started
 
 1. **Find an issue**: Browse open issues in the repository and look for unassigned tasks labeled `good first issue` or `help wanted`.
@@ -16,7 +18,7 @@ Thank you for contributing. All participants are expected to follow our [Code of
    ```bash
    git switch -c feat/short-description upstream/<default-branch>
    ```
-6. **Install dependencies**: Follow the [local setup](README.md#verify-the-template) in the README before making changes.
+6. **Install dependencies**: Follow [Verify the Template](README.md#verify-the-template) in the README before making changes.
 
 ## Local checks
 
@@ -33,7 +35,7 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-Before committing, inspect whitespace and formatting with `git diff --check` and `git diff --cached --check`. When changing GitHub Actions workflows, follow the [workflow guide](docs/workflow-policy.md) and run `actionlint` if installed locally.
+Before committing, inspect whitespace and formatting with `git diff --check` and `git diff --cached --check`. When changing GitHub Actions workflows, follow the [Workflow Policy](docs/workflow-policy.md) and run `actionlint .github/workflows/*.yml` if installed locally. For documentation or template maintenance standards, see [Setup & Maintenance](docs/setup.md) and [Issue Templates and Labels](docs/templates-and-labels.md).
 
 ## Commits and DCO Sign-Off
 
@@ -55,6 +57,7 @@ This appends `Signed-off-by: Your Name <your.email@example.com>`, certifying tha
 
 ## AI-Assisted Contributions
 
+- Follow the repository instructions in [`AGENTS.md`](AGENTS.md) and matching skills in [`.agents/skills/`](.agents/skills/) (see [`CLAUDE.md`](CLAUDE.md) for Claude Code import).
 - Treat AI-assisted changes with the same rigor as manual edits: review the full diff yourself and run every cited check locally.
 - Disclose material AI assistance and any verification limits in your pull request description.
 - Never paste credentials, tokens, private reports, or confidential logs into prompts, issues, or pull requests.

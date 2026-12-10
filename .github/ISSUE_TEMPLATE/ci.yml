@@ -8,7 +8,7 @@ body:
     attributes:
       label: Affected Workflow, Script, or Automation
       description: Name the workflow file, script, or tooling involved.
-      placeholder: "Example: .github/workflows/ci.yml or Makefile"
+      placeholder: "Example: .github/workflows/ci.yml, Makefile, or scripts/validate.py"
     validations:
       required: true
 

@@ -1,21 +1,25 @@
 # AGENTS.md
 
-Canonical instructions for AI coding agents working in `blowhorn-ai/repo-template` and repositories generated from it.
+Canonical instructions for AI coding agents working in `blowhorn-ai/repo-template` and repositories generated from it. [`CLAUDE.md`](CLAUDE.md) imports `@AGENTS.md` directly so all agent rules stay in one place.
 
 ## Purpose and Architecture
 
 - This repository is a single-root GitHub repository template; maintain template files directly at the root (no mirrored `upstream/` directory).
-- When adapting a generated repository for a project, update the project identity, repository map, and development/verification commands below, and see [docs/setup.md](docs/setup.md) before retiring template-only checks.
+- **Maintaining `repo-template`**: Follow the [Setup & Maintenance Guide](docs/setup.md) and keep workflows, validation, and documentation generic and portable.
+- **Working in a generated repository**: Follow the [Getting Started Guide](docs/getting-started.md) to replace template identity, update the repository map and verified commands below, and safely retire template-only checks once project CI is active.
 
 ## Repository Map
 
 | Path | Responsibility |
 | --- | --- |
-| [`README.md`](README.md) | Overview, quickstart, and community entry points |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | Contributor workflow, DCO sign-off, and private vulnerability reporting |
+| [`README.md`](README.md) | Hero overview, quickstart, developer journey, and documentation index |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Contributor workflow, DCO sign-off, private vulnerability reporting, and community standards |
+| [`CLAUDE.md`](CLAUDE.md) | Compatibility import (`@AGENTS.md`) for Claude Code without duplicating guidance |
 | [`Makefile`](Makefile), [`requirements-dev.txt`](requirements-dev.txt) | Local verification entrypoint (`make check`) and pinned YAML parser |
-| [`.github/`](.github/) | Workflows, Dependabot, issue/PR templates, labeler, release-drafter, README assets |
-| [`docs/`](docs/) | Setup, workflow architecture/security, and issue/label guides |
+| [`.github/`](.github/) | Workflows, Dependabot, YAML issue forms, PR template, labeler, release-drafter, README SVGs |
+| [`docs/getting-started.md`](docs/getting-started.md) | New-repository setup checklist, file disposition, and branch hardening |
+| [`docs/setup.md`](docs/setup.md) | Template maintenance standards and selective upstream upgrade guide |
+| [`docs/workflow-policy.md`](docs/workflow-policy.md), [`docs/templates-and-labels.md`](docs/templates-and-labels.md) | Workflow security/gating policy and issue form/label ownership |
 | [`scripts/`](scripts/), [`tests/`](tests/) | Template static validator (`validate.py`) and regression unit tests |
 | [`.agents/skills/`](.agents/skills/) | Task-specific agent skills loaded on demand (`SKILL.md`) |
 
@@ -31,11 +35,14 @@ Canonical instructions for AI coding agents working in `blowhorn-ai/repo-templat
 1. Clarify the goal and inspect `git status` and `git diff` so unrelated local changes are preserved.
 2. Identify affected files, callers, configs, tests, and documentation.
 3. Read the matching skill in [`.agents/skills/`](.agents/skills/) before starting work:
-   - Explore structure or trace ownership: [repo-navigation](.agents/skills/repo-navigation/SKILL.md)
-   - Edit `README.md`, `CONTRIBUTING.md`, or `docs/`: [documentation](.agents/skills/documentation/SKILL.md)
-   - Edit `.github/workflows/` or Dependabot: [github-workflows](.agents/skills/github-workflows/SKILL.md)
-   - Write or run tests: [testing](.agents/skills/testing/SKILL.md)
-   - Review diffs or prepare a PR: [code-review](.agents/skills/code-review/SKILL.md)
+
+| Task | Skill | Scope Covered |
+| --- | --- | --- |
+| Explore structure, trace ownership, or plan selective upgrades | [`repo-navigation`](.agents/skills/repo-navigation/SKILL.md) | Root configs, `.github/`, `docs/`, `scripts/`, downstream overrides |
+| Author or audit Markdown docs, links, anchors, or README branding | [`documentation`](.agents/skills/documentation/SKILL.md) | `README.md`, `CONTRIBUTING.md`, `docs/`, `.github/readme/images/` |
+| Create, edit, or audit GitHub Actions workflows or Dependabot | [`github-workflows`](.agents/skills/github-workflows/SKILL.md) | `.github/workflows/`, `.github/dependabot.yml`, `docs/workflow-policy.md` |
+| Select, write, or run isolated unit/integration tests | [`testing`](.agents/skills/testing/SKILL.md) | `Makefile`, `scripts/validate.py`, `tests/`, temp fixtures |
+| Review staged/unstaged diffs or prepare a pull request | [`code-review`](.agents/skills/code-review/SKILL.md) | Correctness, security, test coverage, docs sync, DCO rules |
 
 ## Development and Verification
 
@@ -62,7 +69,7 @@ git diff --cached --check                       # check staged whitespace
 ## Security Boundaries
 
 - Never commit, print, or expose secrets, tokens, or private/personal data.
-- Preserve least-privilege GitHub Actions `permissions:`, SHA-pinned actions, and safe handling of untrusted inputs.
+- Preserve least-privilege GitHub Actions `permissions:`, SHA-pinned actions, `persist-credentials: false`, and safe handling of untrusted inputs.
 - Do not run destructive Git commands (`reset --hard`, `push --force`, `clean -f`), bypass branch protections or review gates, modify repository settings, or publish packages without explicit authorization.
 - Never fabricate or apply DCO `Signed-off-by` lines on someone else's behalf ([CONTRIBUTING.md](CONTRIBUTING.md)).
 

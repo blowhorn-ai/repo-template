@@ -2,6 +2,8 @@
 
 All GitHub Actions workflows live in [`.github/workflows/`](../.github/workflows/). A newly generated repository passes its baseline checks without custom secrets or repository variables, while keeping continuous automation active on `blowhorn-ai/repo-template`.
 
+> Setting up a newly generated repository? See [Getting Started](getting-started.md) for initial customization and [Issue Templates and Labels](templates-and-labels.md) before enabling triage or release drafts.
+
 ## 1. Architecture and Scope
 
 - **Self-contained workflows**: GitHub's **Use this template** copies tracked files on the default branch. Workflows stay self-contained in `.github/workflows/` rather than calling external `workflow_call` workflows so new repositories operate without cross-repo coupling until shared contracts are standardized.
@@ -14,12 +16,21 @@ All GitHub Actions workflows live in [`.github/workflows/`](../.github/workflows
 | Workflow / Config | Triggers & Concurrency | Permissions & Timeout | Behavior |
 | --- | --- | --- | --- |
 | [`ci.yml`](../.github/workflows/ci.yml) | `pull_request`, `push` (`main`, `master`), `workflow_dispatch`; cancels stale same-PR runs | `contents: read`; `5` min | Checks out with `persist-credentials: false`; fails with `::error file=...::` if `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, or `LICENSE` is missing, empty, or whitespace-only. New projects add build, lint, and test steps here. |
-| [`template-validation.yml`](../.github/workflows/template-validation.yml) *(template-only)* | `pull_request`, `push` (`main`, `master`), `workflow_dispatch`; cancels stale same-PR runs | `contents: read`; `10` min | Installs Python `3.11` and [`requirements-dev.txt`](../requirements-dev.txt), runs `make check`, and runs checksum-verified `actionlint` `v1.7.12` across `.github/workflows/*.yml`. Retire alongside `scripts/validate.py`, `tests/test_validation.py`, `requirements-dev.txt`, and the `pip` block in `dependabot.yml`. |
+| [`template-validation.yml`](../.github/workflows/template-validation.yml) *(template-only)* | `pull_request`, `push` (`main`, `master`), `workflow_dispatch`; cancels stale same-PR runs | `contents: read`; `10` min | Installs Python `3.11` and [`requirements-dev.txt`](../requirements-dev.txt), runs `make check`, and runs checksum-verified `actionlint` `v1.7.12` across `.github/workflows/*.yml`. Retire via [Getting Started](getting-started.md#step-5-retire-template-only-validation-safely) once project CI is ready. |
 | [`dependabot.yml`](../.github/dependabot.yml) | Weekly schedule (`github-actions` grouped, `pip` for `requirements-dev.txt`; open PR limit `5` each) | Managed by Dependabot | Updates SHA-pinned actions and `PyYAML`. Review permissions, inputs, and runtime changes before merging (Dependabot commits do not carry DCO `Signed-off-by` lines). Enable Dependabot alerts and security updates separately under `Settings → Code security`. |
 
 ## 3. Optional and Template-Aware Integrations
 
-To avoid unwanted label creation or scanning failures on newly generated repositories while keeping `blowhorn-ai/repo-template` covered without manual variables, optional integrations check `github.event.repository.is_template == true` alongside explicit repository variables (`Settings → Secrets and variables → Actions`).
+To avoid unwanted label creation or scanning failures on newly generated repositories while keeping `blowhorn-ai/repo-template` covered without manual variables, optional integrations check `github.event.repository.is_template == true` alongside explicit repository variables (`Settings → Secrets and variables → Actions`):
+
+```mermaid
+flowchart TD
+  A["Repository Event"] --> B{"is_template == true?"}
+  B -- Yes --> C["Optional workflows run by default (opt out: ENABLE_* = 'false')"]
+  B -- No --> D{"Explicit opt-in configured?"}
+  D -- "ENABLE_* = 'true', SLACK_* set, or workflow_dispatch" --> E["Enabled integration runs"]
+  D -- No --> F["Integration skipped cleanly; baseline ci.yml still runs"]
+```
 
 | Workflow | Triggers & Concurrency | Permissions & Timeout | Variables / Secrets | Behavior & Safety Controls |
 | --- | --- | --- | --- | --- |

@@ -20,7 +20,7 @@ Activate when orienting yourself in a repository, finding where a behavior or se
 1. **Locate entry points and commands**: Read `Makefile` and package manifests to identify verified build, lint, test, and generator targets rather than guessing commands.
 2. **Map ownership and dependencies**: Trace the target feature or configuration to its canonical source, callers, schema/config files, tests, and documentation.
 3. **Check generated artifacts**: Look for generation scripts or markers before editing; modify the source input and run the generator when one exists.
-4. **Preserve downstream customizations**: When upgrading a repository created from `repo-template`, compare the recorded template commit against the target revision and retain project-specific `CODEOWNERS`, build commands, CI matrices, labels, and support contacts.
+4. **Preserve downstream customizations**: When upgrading a repository created from `repo-template` (see `docs/setup.md#review-template-updates`), compare the recorded template commit against the target revision and retain project-specific `CODEOWNERS`, build commands, CI matrices, labels, and support contacts; for initial setup guidance see `docs/getting-started.md`.
 5. **Keep scope tight**: Prefer minimal targeted edits over broad refactors.
 
 ## Verification and Output

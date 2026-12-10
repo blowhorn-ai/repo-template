@@ -2,6 +2,8 @@
 
 This guide covers issue intake, pull request prompts, and label ownership in `repo-template` and generated projects.
 
+> Setting up a new repository? Follow the [Getting Started Guide](getting-started.md) first, and check [Workflow Policy](workflow-policy.md) to understand how `ENABLE_TRIAGE` and `ENABLE_RELEASE_DRAFTS` interact with repository labels.
+
 ## 1. Issue Forms, Chooser Config, and Pull Request Template
 
 Structured YAML issue forms live in [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/), and pull requests use [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md). Legacy Markdown forms were replaced with YAML Issue Forms (`.yml`) so GitHub validates required fields without leftover HTML comment boilerplate—completing across all four default categories the YAML migration started selectively in [`blowhorn-ai/blowhorn-site`](https://github.com/blowhorn-ai/blowhorn-site/tree/master/.github/ISSUE_TEMPLATE) (`bug_report.yml`, `website.yml`, alongside Markdown forms for other categories).
@@ -31,10 +33,14 @@ Structured YAML issue forms live in [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE
 
 ### Reference-Only Label Consumers
 
-- **Issue forms**: Apply `kind/bug`, `kind/enhancement`, `area/docs`, or `area/ci`.
-- **PR path labeler ([`.github/labeler.yml`](../.github/labeler.yml))**: Matches `area/docs` (`docs/**`, `**/*.md`, `.agents/skills/**`), `area/ci` (workflows, Dependabot/labeler/release-drafter configs, `scripts/**`, `Makefile`, `requirements-dev.txt`), and `area/tests` (`tests/**`, `**/test_*.py`, `**/*_test.py`) with `sync-labels: false` so manual labels stay intact.
-- **Release Drafter ([`.github/release-drafter.yml`](../.github/release-drafter.yml))**: Groups `kind/feature`/`kind/enhancement`, `kind/bug`, `area/docs`, `kind/chore`/`area/ci`/`area/tests`, and `pr/dependencies` under `v$NEXT_PATCH_VERSION` while keeping uncategorized PRs visible.
-- **Community automation**: [`label-commenter.yml`](../.github/workflows/label-commenter.yml) and [`slack.yml`](../.github/workflows/slack.yml) respond only to `help wanted` and `good first issue` (`slack.yml` also permits `first-timers-only` if added by an adopting repository).
+| Label | Applied / Consumed By | Notes |
+| --- | --- | --- |
+| `kind/bug`, `kind/enhancement` | Issue Forms, Release Drafter | Applied by `bug_report.yml` and `feature_request.yml`; grouped into Release Drafter categories. |
+| `kind/feature`, `kind/chore`, `pr/dependencies` | Release Drafter | Optional manual/Dependabot categories in [`.github/release-drafter.yml`](../.github/release-drafter.yml). |
+| `area/docs`, `area/ci` | Issue Forms, PR Labeler, Release Drafter | Applied by `documentation.yml`/`ci.yml` and [`.github/labeler.yml`](../.github/labeler.yml) (`sync-labels: false`). |
+| `area/tests` | PR Labeler, Release Drafter | Matches `tests/**`, `**/test_*.py`, and `**/*_test.py` in [`.github/labeler.yml`](../.github/labeler.yml). |
+| `help wanted`, `good first issue` | Label Commenter, Slack | Manual maintainer triage labels only; triggers guidance comment via [`label-commenter.yml`](../.github/workflows/label-commenter.yml) and Slack alert via [`slack.yml`](../.github/workflows/slack.yml). |
+| `first-timers-only` | Slack *(optional)* | Recognized by [`slack.yml`](../.github/workflows/slack.yml) if adopted by a downstream repository. |
 
 ## 3. Verifying Labels Read-Only in New Repositories
 
