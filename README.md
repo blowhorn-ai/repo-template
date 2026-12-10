@@ -31,7 +31,7 @@
 
 ## Why This Template
 
-Setting up a new repository repeatedly means recreating CI hardening, issue intake forms, security policies, dependency hygiene, and coding-agent rules from scratch. `blowhorn-ai/repo-template` provides a single-root, verified baseline you can adopt immediately—and customize cleanly via a stdlib-only initializer without cross-repo coupling.
+Setting up a new repository repeatedly means recreating CI hardening, issue intake forms, security policies, dependency hygiene, and coding-agent rules from scratch. `blowhorn-ai/repo-template` provides a single-root, verified baseline you can adopt immediately - and customize cleanly via a stdlib-only initializer without cross-repo coupling.
 
 - **Hardened by default**: Top-level read-only or `{}` `permissions:`, job-scoped write access, 40-character SHA-pinned actions, `persist-credentials: false`, positive `timeout-minutes`, environment-quoted inputs, and PR dependency review.
 - **Zero-secret baseline**: Freshly generated repositories pass baseline CI (`ci.yml`) and generated-repo validation (`--mode generated`) without secrets or custom variables; optional workflows stay gated until you opt in.
@@ -93,8 +93,8 @@ Generated repositories own their own history independently. Run `python3 scripts
 
 This repository treats coding-agent guidance as maintained source configuration with one canonical root:
 
-- [`AGENTS.md`](AGENTS.md) — Canonical instructions, repository map, security boundaries, and verified commands.
-- [`CLAUDE.md`](CLAUDE.md) — Imports `@AGENTS.md` directly so Claude Code stays synchronized without duplicate rules.
+- [`AGENTS.md`](AGENTS.md) - Canonical instructions, repository map, security boundaries, and verified commands.
+- [`CLAUDE.md`](CLAUDE.md) - Imports `@AGENTS.md` directly so Claude Code stays synchronized without duplicate rules.
 
 | Skill | Scope | Location |
 | --- | --- | --- |
@@ -117,7 +117,7 @@ Human review and `git commit -s` DCO sign-off are required for all agent-assiste
 
 ## Maintaining This Template
 
-Contributors working directly on `blowhorn-ai/repo-template` must keep template configuration generic, avoid project-specific tooling, and update implementation, documentation, and tests together. Run `make check` and `actionlint .github/workflows/*.yml` before opening a pull request—see the [Setup & Maintenance Guide](docs/setup.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
+Contributors working directly on `blowhorn-ai/repo-template` must keep template configuration generic, avoid project-specific tooling, and update implementation, documentation, and tests together. Run `make check` and `actionlint .github/workflows/*.yml` before opening a pull request - see the [Setup & Maintenance Guide](docs/setup.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
 
 ## Community, Security, and License
 
