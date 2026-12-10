@@ -1,87 +1,27 @@
 <div align="center">
-  <a href="https://blowhorn.ai/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/blowhorn-lockup-horizontal-on-dark.svg">
-      <img src=".github/readme/images/blowhorn-lockup-horizontal.svg" width="320" alt="Blowhorn AI">
-    </picture>
-  </a>
+  <a href="https://blowhorn.ai/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/blowhorn-lockup-horizontal-on-dark.svg"><img src=".github/readme/images/blowhorn-lockup-horizontal.svg" width="320" alt="Blowhorn AI"></picture></a>
 
   <h1>Repository Template</h1>
 
-  <p>
-    <strong>A hardened, AI-native GitHub repository baseline - zero secrets to start, ready to customize in minutes.</strong>
-  </p>
+  <p>Production-ready GitHub defaults, hardened CI workflows, and canonical AI agent guidance.</p>
 
   <!-- template-cta:start -->
-  <p>
-    <a href="https://github.com/blowhorn-ai/repo-template/generate">
-      <img src=".github/readme/images/cta-use-template.svg" width="184" height="38" alt="Use this template">
-    </a>
-    <a href="docs/getting-started.md">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/cta-getting-started-on-dark.svg">
-        <img src=".github/readme/images/cta-getting-started.svg" width="176" height="38" alt="Getting Started Guide">
-      </picture>
-    </a>
-  </p>
+  <p><a href="https://github.com/blowhorn-ai/repo-template/generate"><img src=".github/readme/images/cta-use-template.svg" width="176" height="36" alt="Use this template"></a>&nbsp;&nbsp;<a href="docs/getting-started.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/cta-getting-started-on-dark.svg"><img src=".github/readme/images/cta-getting-started.svg" width="164" height="36" alt="Getting Started Guide"></picture></a></p>
   <!-- template-cta:end -->
 
-  <p>
-    <a href="#why-this-template">Highlights</a>
-    &middot;
-    <a href="#architecture">Architecture</a>
-    &middot;
-    <a href="#quick-start">Quick Start</a>
-    &middot;
-    <a href="#whats-included">What's Included</a>
-    &middot;
-    <a href="#ai-native-development">AI-Native</a>
-    &middot;
-    <a href="#documentation">Docs</a>
-    &middot;
-    <a href="CONTRIBUTING.md">Contributing</a>
-  </p>
+  <p><a href="#quick-start">Quick Start</a> &middot; <a href="#whats-included">What's Included</a> &middot; <a href="#developer-journey">Developer Journey</a> &middot; <a href="#documentation">Documentation</a></p>
 </div>
 
 ---
 
 ## Why This Template
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>Hardened by Default</strong><br>
-      Top-level read-only or <code>{}</code> permissions, job-scoped write access, 40-character SHA-pinned actions, <code>persist-credentials: false</code>, positive <code>timeout-minutes</code>, and PR dependency review.
-    </td>
-    <td width="50%" valign="top">
-      <strong>Zero-Secret Baseline</strong><br>
-      Freshly generated repositories pass <code>ci.yml</code> and <code>--mode generated</code> checks immediately without secrets or custom variables; optional workflows stay dormant until opted in.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>Stdlib-Only Initializer</strong><br>
-      Run <code>python3 scripts/init.py --dry-run</code> and <code>scripts/init.py</code> with zero external packages to update repository URLs, branch triggers, branding, and workflows atomically.
-    </td>
-    <td width="50%" valign="top">
-      <strong>AI-Native &amp; Governed</strong><br>
-      Canonical <code>AGENTS.md</code>, automatic <code>CLAUDE.md</code> import (<code>@AGENTS.md</code>), five modular skills in <code>.agents/skills/</code>, four YAML issue forms, PR checklist, and DCO sign-off policy.
-    </td>
-  </tr>
-</table>
+Setting up a new repository repeatedly means rebuilding CI security rules, intake forms, dependency hygiene, and coding-agent guidelines. `blowhorn-ai/repo-template` provides a single-root, verified baseline you can adopt immediately and customize cleanly via a stdlib-only initializer.
 
-## Architecture
-
-<!-- template-overview:start -->
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/template-overview-on-dark.svg">
-    <img src=".github/readme/images/template-overview.svg" width="880" alt="Blowhorn Repository Template architecture showing template creation, initialization, generated-mode validation, and the four core pillars">
-  </picture>
-</div>
-<!-- template-overview:end -->
-
-Every repository generated from `blowhorn-ai/repo-template` runs independently from a single root tree and transitions cleanly from strict `--mode template` rules to project-ready `--mode generated` checks.
+- **Hardened by default** - Top-level read-only or `{}` `permissions:`, job-scoped write access, 40-character SHA-pinned actions, `persist-credentials: false`, positive `timeout-minutes`, and PR dependency review.
+- **Zero-secret baseline** - Freshly generated repositories pass `ci.yml` and `validate.py --mode generated` immediately without secrets or custom variables; optional workflows stay dormant until opted in.
+- **Stdlib-only initializer** - Run `python3 scripts/init.py` (with `--dry-run` preview and atomic rollback) to rewrite repository URLs, branch triggers, branding, and workflow choices.
+- **AI-native & governed** - Canonical [`AGENTS.md`](AGENTS.md), automatic [`CLAUDE.md`](CLAUDE.md) import (`@AGENTS.md`), five `.agents/skills/`, four YAML issue forms, PR checklist, and DCO sign-off policy.
 
 ## Quick Start
 
