@@ -3,7 +3,7 @@
 
   <h1>Repository Template</h1>
 
-  <p>Hardened CI, standardized governance, and AI-native workflows - ready in minutes.</p>
+  <p>Hardened CI, standardized governance, and AI native workflows ready in minutes.</p>
 
   <!-- template-cta:start -->
   <p><a href="https://github.com/blowhorn-ai/repo-template/generate"><img src=".github/readme/images/cta-use-template.svg" width="180" height="38" alt="Use this template"></a>&nbsp;&nbsp;<a href="docs/getting-started.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/cta-getting-started-on-dark.svg"><img src=".github/readme/images/cta-getting-started.svg" width="168" height="38" alt="Getting Started Guide"></picture></a></p>
@@ -23,10 +23,10 @@
 
 ## Why This Template
 
-- **Security-first CI** - Least-privilege permissions, SHA-pinned actions, and automated PR dependency review.
-- **Zero-secret baseline** - Baseline checks pass immediately; optional workflows stay dormant until enabled.
-- **Atomic initializer** - Stdlib-only `scripts/init.py` updates repo URLs, branches, and branding with rollback safety.
-- **AI-native & governed** - Canonical [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) rules, five skills, YAML forms, and DCO.
+- **Security-first CI** -> Least-privilege permissions, SHA-pinned actions, and automated PR dependency review.
+- **Zero-secret baseline** -> Baseline checks pass immediately; optional workflows stay dormant until enabled.
+- **Atomic initializer** -> Stdlib-only `scripts/init.py` updates repo URLs, branches, and branding with rollback safety.
+- **AI-native & governed** -> Canonical [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) rules, five skills, YAML forms, and DCO.
 
 ## Quick Start
 
@@ -94,11 +94,11 @@ flowchart LR
 
 [`AGENTS.md`](AGENTS.md) is the canonical instruction file, imported by [`CLAUDE.md`](CLAUDE.md) (`@AGENTS.md`). Task-specific skills live in [`.agents/skills/`](.agents/skills/):
 
-- [`repo-navigation`](.agents/skills/repo-navigation/SKILL.md) - Explore structure and plan selective upgrades
-- [`documentation`](.agents/skills/documentation/SKILL.md) - Edit docs while keeping links, anchors, and branding valid
-- [`github-workflows`](.agents/skills/github-workflows/SKILL.md) - Author or audit workflows and Dependabot safely
-- [`testing`](.agents/skills/testing/SKILL.md) - Write and run isolated unit and integration tests
-- [`code-review`](.agents/skills/code-review/SKILL.md) - Review diffs for correctness, security, and DCO compliance
+- [`repo-navigation`](.agents/skills/repo-navigation/SKILL.md) -> Explore structure and plan selective upgrades
+- [`documentation`](.agents/skills/documentation/SKILL.md) -> Edit docs while keeping links, anchors, and branding valid
+- [`github-workflows`](.agents/skills/github-workflows/SKILL.md) -> Author or audit workflows and Dependabot safely
+- [`testing`](.agents/skills/testing/SKILL.md) -> Write and run isolated unit and integration tests
+- [`code-review`](.agents/skills/code-review/SKILL.md) -> Review diffs for correctness, security, and DCO compliance
 
 All agent-assisted contributions require human review and `git commit -s` DCO sign-off.
 
@@ -115,12 +115,12 @@ All agent-assisted contributions require human review and `git commit -s` DCO si
 
 <p>
   <a href="https://slack.layer5.io"><img src=".github/readme/images/slack-mark.svg" width="24" height="24" align="absmiddle" alt="Slack"></a>
-  &nbsp;<a href="https://slack.layer5.io"><strong>Join Layer5 Slack</strong></a> - Ask setup questions and connect with Blowhorn contributors.
+  &nbsp;<a href="https://slack.layer5.io"><strong>Join Layer5 Slack</strong></a> -> Ask setup questions and connect with Blowhorn contributors.
 </p>
 
-- **Contributing** - [`CONTRIBUTING.md`](CONTRIBUTING.md) (see [Setup & Maintenance](docs/setup.md) when editing the template)
-- **Code of Conduct** - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
-- **Security** - [`SECURITY.md`](SECURITY.md) (`security@blowhorn.ai`)
+- **Contributing** -> [`CONTRIBUTING.md`](CONTRIBUTING.md) (see [Setup & Maintenance](docs/setup.md) when editing the template)
+- **Code of Conduct** -> [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+- **Security** -> [`SECURITY.md`](SECURITY.md) (`security@blowhorn.ai`)
 - [Blowhorn Documentation](https://blowhorn.ai/docs/)
 
 ---
