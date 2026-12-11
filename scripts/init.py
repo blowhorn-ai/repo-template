@@ -255,9 +255,8 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
             count=1,
             flags=re.DOTALL,
         )
-        updated = updated.replace("#join-the-blowhorn-community", "#community-and-contributing")
-        updated = updated.replace("## Join the Blowhorn Community", "## Community and Contributing")
         generic_community = (
+            "- **Contributing** → [`CONTRIBUTING.md`](CONTRIBUTING.md)\n"
             "- **Code of Conduct** → [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)\n"
             "- **Security** → [`SECURITY.md`](SECURITY.md)\n"
         )
