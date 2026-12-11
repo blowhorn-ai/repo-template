@@ -6,7 +6,7 @@ This guide covers issue intake, pull request prompts, and label ownership in `re
 
 ## 1. Issue Forms, Chooser Config, and Pull Request Template
 
-Structured YAML issue forms live in [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/), and pull requests use [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md). Legacy Markdown forms were replaced with YAML Issue Forms (`.yml`) so GitHub validates required fields without leftover HTML comment boilerplate - completing across all four default categories the YAML migration started selectively in [`blowhorn-ai/blowhorn-site`](https://github.com/blowhorn-ai/blowhorn-site/tree/master/.github/ISSUE_TEMPLATE) (`bug_report.yml`, `website.yml`, alongside Markdown forms for other categories).
+Structured YAML issue forms live in [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/), and pull requests use [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md). Legacy Markdown forms were replaced with YAML Issue Forms (`.yml`) so GitHub validates required fields without leftover HTML comment boilerplate, completing across all four default categories the YAML migration started selectively in [`blowhorn-ai/blowhorn-site`](https://github.com/blowhorn-ai/blowhorn-site/tree/master/.github/ISSUE_TEMPLATE) (`bug_report.yml`, `website.yml`, alongside Markdown forms for other categories).
 
 | Form | Default Label | Key Fields |
 | --- | --- | --- |
@@ -53,6 +53,6 @@ comm -23 <(printf '%s\n' \
   kind/bug kind/chore kind/enhancement kind/feature pr/dependencies | sort) /tmp/repo-labels.txt
 ```
 
-1. Create any printed missing labels intentionally - or update `.github/labeler.yml`, `.github/ISSUE_TEMPLATE/*.yml`, and `.github/release-drafter.yml` to match the repository's own taxonomy - before enabling `ENABLE_TRIAGE=true`, because `actions/labeler@v7.0.0` auto-creates missing labels as unstyled gray labels.
+1. Create any printed missing labels intentionally, or update `.github/labeler.yml`, `.github/ISSUE_TEMPLATE/*.yml`, and `.github/release-drafter.yml` to match the repository's own taxonomy, before enabling `ENABLE_TRIAGE=true`, because `actions/labeler@v7.0.0` auto-creates missing labels as unstyled gray labels.
 2. Adjust [`.github/labeler.yml`](../.github/labeler.yml) file globs to match the repository's language and test layout while preserving `sync-labels: false`.
 3. Confirm scope and assignee status before applying `help wanted` or `good first issue`, as both trigger guidance comments via [`label-commenter.yml`](../.github/workflows/label-commenter.yml).
