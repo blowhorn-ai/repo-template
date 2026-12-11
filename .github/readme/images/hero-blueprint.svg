@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 250" role="img" aria-label="Project overview: one command setup, automatic CI and dependency checks, and five AI agent workflows">
+  <title>Blowhorn Project Foundation Overview</title>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="818" height="248" rx="12" fill="#FFFFFF" stroke="#D0D7DE"/>
+  <path d="M1 13a12 12 0 0 1 12-12h794a12 12 0 0 1 12 12v23H1V13Z" fill="#F6F8FA"/>
+  <line x1="1" y1="36" x2="819" y2="36" stroke="#D0D7DE"/>
+  <circle cx="22" cy="18.5" r="5" fill="#EE5A44"/>
+  <circle cx="38" cy="18.5" r="5" fill="#EBC017"/>
+  <circle cx="54" cy="18.5" r="5" fill="#00B39F"/>
+  <text x="74" y="22.5" class="mono" font-size="12" font-weight="600" fill="#1F2328">blowhorn-ai / new-project</text>
+  <rect x="670" y="8" width="134" height="21" rx="10.5" fill="#DAFBE1" stroke="#ACEEBB"/>
+  <text x="737" y="22" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#1A7F37">All checks passing</text>
+
+  <!-- Card 1 -->
+  <rect x="20" y="52" width="246" height="180" rx="10" fill="#F6F8FA" stroke="#D0D7DE"/>
+  <rect x="20" y="52" width="246" height="4" rx="2" fill="#EE5A44"/>
+  <text x="36" y="77" class="sans" font-size="11" font-weight="700" letter-spacing="0.06em" fill="#C9412D">1. INITIALIZE</text>
+  <text x="36" y="100" class="mono" font-size="14" font-weight="700" fill="#1F2328">scripts/init.py</text>
+  <text x="36" y="126" class="sans" font-size="12.5" fill="#3C494F">• Update repo &amp; security links</text>
+  <text x="36" y="148" class="sans" font-size="12.5" fill="#3C494F">• Configure default branch CI</text>
+  <text x="36" y="170" class="sans" font-size="12.5" fill="#3C494F">• Drop unused workflows safely</text>
+  <rect x="36" y="192" width="154" height="24" rx="6" fill="#FFFFFF" stroke="#D0D7DE"/>
+  <text x="113" y="208" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#59636E">No extra packages needed</text>
+
+  <!-- Card 2 -->
+  <rect x="287" y="52" width="246" height="180" rx="10" fill="#F6F8FA" stroke="#D0D7DE"/>
+  <rect x="287" y="52" width="246" height="4" rx="2" fill="#00B39F"/>
+  <text x="303" y="77" class="sans" font-size="11" font-weight="700" letter-spacing="0.06em" fill="#007D6F">2. CHECK EVERY PR</text>
+  <text x="303" y="100" class="sans" font-size="14" font-weight="700" fill="#1F2328">CI &amp; Security Checks</text>
+  <text x="303" y="126" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan fill="#3C494F">Required community files</tspan></text>
+  <text x="303" y="148" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan fill="#3C494F">YAML, links &amp; actionlint</tspan></text>
+  <text x="303" y="170" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan fill="#3C494F">Dependency vulnerability scan</tspan></text>
+  <rect x="303" y="192" width="154" height="24" rx="6" fill="#FFFFFF" stroke="#D0D7DE"/>
+  <text x="380" y="208" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#59636E">Works without secrets</text>
+
+  <!-- Card 3 -->
+  <rect x="554" y="52" width="246" height="180" rx="10" fill="#F6F8FA" stroke="#D0D7DE"/>
+  <rect x="554" y="52" width="246" height="4" rx="2" fill="#EBC017"/>
+  <text x="570" y="77" class="sans" font-size="11" font-weight="700" letter-spacing="0.06em" fill="#8C6D00">3. COLLABORATE</text>
+  <text x="570" y="100" class="sans" font-size="14" font-weight="700" fill="#1F2328">AI Tools &amp; Contributors</text>
+  <text x="570" y="126" class="sans" font-size="12.5" fill="#3C494F">• AGENTS.md + CLAUDE.md</text>
+  <text x="570" y="148" class="sans" font-size="12.5" fill="#3C494F">• 5 task guides in .agents/skills</text>
+  <text x="570" y="170" class="sans" font-size="12.5" fill="#3C494F">• 4 YAML issue forms + DCO</text>
+  <rect x="570" y="192" width="196" height="24" rx="6" fill="#FFFFFF" stroke="#D0D7DE"/>
+  <text x="668" y="208" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#59636E">Human review + git commit -s</text>
+</svg>

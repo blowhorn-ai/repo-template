@@ -792,7 +792,7 @@ fi
 
         readme_text = self._path("README.md").read_text(encoding="utf-8")
         self.assertIn("<h1>Widget Service</h1>", readme_text)
-        self.assertIn("## Community", readme_text)
+        self.assertIn("Community</h2>", readme_text)
         self.assertIn("CONTRIBUTING.md", readme_text)
         self.assertNotIn("blowhorn-lockup-horizontal", readme_text)
         self.assertNotIn("template-cta", readme_text)
@@ -1028,7 +1028,7 @@ fi
         self.assertEqual(rc, 0, msg=buf.getvalue())
         readme_tty = (tty_tmp / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("<h1>", readme_tty)
-        self.assertIn("Hardened CI, standardized governance, and AI-native workflows ready out of the box.", readme_tty)
+        self.assertIn("Start a new repository with working CI, security checks, issue forms", readme_tty)
         self.assertFalse((tty_tmp / ".github/workflows/slack.yml").exists())
         self.assertIn("https://github.com/acme/tty-app/security/policy", (tty_tmp / ".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8"))
 

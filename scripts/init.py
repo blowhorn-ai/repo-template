@@ -256,9 +256,9 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
             flags=re.DOTALL,
         )
         generic_community = (
-            "- **Contributing** → [`CONTRIBUTING.md`](CONTRIBUTING.md)\n"
-            "- **Code of Conduct** → [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)\n"
-            "- **Security** → [`SECURITY.md`](SECURITY.md)\n"
+            '<div align="center">\n'
+            '  <p><a href="CONTRIBUTING.md">Contributing</a> · <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> · <a href="SECURITY.md">Security</a></p>\n'
+            "</div>\n"
         )
         updated = re.sub(
             r"<!-- template-community:start -->.*?<!-- template-community:end -->[ \t]*\n?",
