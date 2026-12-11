@@ -258,8 +258,8 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
         updated = updated.replace("#join-the-blowhorn-community", "#community-and-contributing")
         updated = updated.replace("## Join the Blowhorn Community", "## Community and Contributing")
         generic_community = (
-            "- **Code of Conduct** -> [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)\n"
-            "- **Security** -> [`SECURITY.md`](SECURITY.md)\n"
+            "- **Code of Conduct** → [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)\n"
+            "- **Security** → [`SECURITY.md`](SECURITY.md)\n"
         )
         updated = re.sub(
             r"<!-- template-community:start -->.*?<!-- template-community:end -->[ \t]*\n?",

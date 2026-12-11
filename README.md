@@ -30,10 +30,10 @@
 
 ## Capabilities
 
-- **Security-first CI** -> Least-privilege workflow permissions, full commit-SHA pinning, credential-free checkouts, and automated PR dependency review.
-- **Zero-secret baseline** -> Core verification passes immediately on fresh checkouts while optional integrations remain dormant until configured.
-- **Atomic repository setup** -> Zero-dependency [`scripts/init.py`](scripts/init.py) configures repository URLs, default branches, branding, and validation mode with rollback safety.
-- **AI-native & governed** -> Canonical [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) instructions, five reusable agent workflows, YAML issue forms, and DCO sign-off.
+- **Security-first CI** → Least-privilege workflow permissions, full commit-SHA pinning, credential-free checkouts, and automated PR dependency review.
+- **Zero-secret baseline** → Core verification passes immediately on fresh checkouts while optional integrations remain dormant until configured.
+- **Atomic repository setup** → Zero-dependency [`scripts/init.py`](scripts/init.py) configures repository URLs, default branches, branding, and validation mode with rollback safety.
+- **AI-native & governed** → Canonical [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) instructions, five reusable agent workflows, YAML issue forms, and DCO sign-off.
 
 ## Five Reusable AI Agent Workflows
 
@@ -64,9 +64,9 @@ All agent-assisted contributions require human review and `git commit -s` DCO si
 
 All GitHub Actions workflows stay self-contained inside [`.github/workflows/`](.github/workflows/) so projects operate cleanly without cross-repo coupling or custom secrets:
 
-- **Zero-secret baseline** -> [`ci.yml`](.github/workflows/ci.yml) verifies required community and security docs (and hosts project build/test steps), [`template-validation.yml`](.github/workflows/template-validation.yml) runs dual-mode static validation plus `actionlint`, and [`dependency-review.yml`](.github/workflows/dependency-review.yml) blocks PRs introducing vulnerable dependencies on public repos.
-- **Gated opt-in automation** -> [`codeql-analysis.yml`](.github/workflows/codeql-analysis.yml), [`labeler.yml`](.github/workflows/labeler.yml), [`label-commenter.yml`](.github/workflows/label-commenter.yml), [`release-drafter.yml`](.github/workflows/release-drafter.yml), [`slack.yml`](.github/workflows/slack.yml), and [`multi-platform.yml`](.github/workflows/multi-platform.yml) stay dormant on downstream repositories until enabled via `ENABLE_*` variables, secrets, or manual dispatch.
-- **Dependency hygiene** -> [`.github/dependabot.yml`](.github/dependabot.yml) groups weekly minor/patch updates for Actions and Python tooling with a 7-day cooldown.
+- **Zero-secret baseline** → [`ci.yml`](.github/workflows/ci.yml) verifies required community and security docs (and hosts project build/test steps), [`template-validation.yml`](.github/workflows/template-validation.yml) runs dual-mode static validation plus `actionlint`, and [`dependency-review.yml`](.github/workflows/dependency-review.yml) blocks PRs introducing vulnerable dependencies on public repos.
+- **Gated opt-in automation** → [`codeql-analysis.yml`](.github/workflows/codeql-analysis.yml), [`labeler.yml`](.github/workflows/labeler.yml), [`label-commenter.yml`](.github/workflows/label-commenter.yml), [`release-drafter.yml`](.github/workflows/release-drafter.yml), [`slack.yml`](.github/workflows/slack.yml), and [`multi-platform.yml`](.github/workflows/multi-platform.yml) stay dormant on downstream repositories until enabled via `ENABLE_*` variables, secrets, or manual dispatch.
+- **Dependency hygiene** → [`.github/dependabot.yml`](.github/dependabot.yml) groups weekly minor/patch updates for Actions and Python tooling with a 7-day cooldown.
 
 <details>
 <summary>See workflow triggers, gating variables, and security controls</summary>
