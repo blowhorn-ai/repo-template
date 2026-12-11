@@ -127,12 +127,12 @@ make check
     </picture>
   </p>
   <p>
-    <a href="https://blowhorn.ai/download/">Download App (v3.0.11)</a> ·
-    <a href="https://chromewebstore.google.com/detail/fcflpiagmpcfifgknledeknedfopnapf">Chrome Extension</a> ·
-    <a href="https://blowhorn.ai/integrations/">11 Platforms</a> ·
-    <a href="https://github.com/blowhorn-ai/blowhorn-mcp">Blowhorn MCP</a> ·
-    <a href="https://tells.blowhorn.ai/">Tells Bot Check</a> ·
-    <a href="https://blowhorn.ai/brand/">Brand Kit</a>
+    <a href="https://blowhorn.ai/download/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/pill-download-on-dark.svg"><img src=".github/readme/images/pill-download.svg" height="32" alt="Download App (v3.0.11)"></picture></a>
+    <a href="https://chromewebstore.google.com/detail/fcflpiagmpcfifgknledeknedfopnapf"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/pill-extension-on-dark.svg"><img src=".github/readme/images/pill-extension.svg" height="32" alt="Chrome Extension"></picture></a>
+    <a href="https://blowhorn.ai/integrations/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/pill-platforms-on-dark.svg"><img src=".github/readme/images/pill-platforms.svg" height="32" alt="11 Platforms"></picture></a>
+    <a href="https://github.com/blowhorn-ai/blowhorn-mcp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/pill-mcp-on-dark.svg"><img src=".github/readme/images/pill-mcp.svg" height="32" alt="Blowhorn MCP"></picture></a>
+    <a href="https://tells.blowhorn.ai/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/pill-tells-on-dark.svg"><img src=".github/readme/images/pill-tells.svg" height="32" alt="Tells Bot Check"></picture></a>
+    <a href="https://blowhorn.ai/brand/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/pill-brand-on-dark.svg"><img src=".github/readme/images/pill-brand.svg" height="32" alt="Brand Kit"></picture></a>
   </p>
 </div>
 <!-- template-ecosystem:end -->

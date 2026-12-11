@@ -797,6 +797,7 @@ fi
         self.assertNotIn("blowhorn-lockup-horizontal", readme_text)
         self.assertNotIn("layer5-logo", readme_text)
         self.assertNotIn("ecosystem-projects", readme_text)
+        self.assertNotIn("pill-download", readme_text)
         self.assertNotIn("community.svg", readme_text)
         self.assertNotIn("layer5.io", readme_text)
         self.assertNotIn("template-cta", readme_text)
