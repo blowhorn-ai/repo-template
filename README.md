@@ -9,8 +9,6 @@
     <a href="LICENSE"><img src="https://img.shields.io/github/license/blowhorn-ai/repo-template?color=00B39F" alt="Apache-2.0 License"></a>
     <a href="https://slack.layer5.io"><img src="https://img.shields.io/badge/Slack-Layer5-00B39F?logo=slack&logoColor=white" alt="Join Layer5 Slack"></a>
   </p>
-
-  <h5><i>If you like this project, please <a href="https://github.com/blowhorn-ai/repo-template/stargazers">★</a> star this repository to show your support!</i></h5>
   <!-- template-cta:end -->
 
   <!-- project-title:start -->
@@ -18,81 +16,58 @@
   <!-- project-title:end -->
 
   <p>
-    <a href="#capabilities">Capabilities</a> ·
-    <a href="#five-reusable-ai-agent-workflows">AI Workflows</a> ·
-    <a href="#ci-and-automation-workflows">CI &amp; Security</a> ·
     <a href="#getting-started">Getting Started</a> ·
-    <a href="#documentation">Docs</a> ·
-    <a href="#join-the-blowhorn-community">Community</a> ·
-    <a href="#contributing">Contributing</a>
+    <a href="#ai-agent-workflows">AI Workflows</a> ·
+    <a href="#ci-and-security">CI &amp; Security</a> ·
+    <a href="#documentation">Documentation</a> ·
+    <a href="#join-the-blowhorn-community">Community</a>
   </p>
 </div>
 
-## Capabilities
+## What You Get
 
-- **Security-first CI** → Least-privilege workflow permissions, full commit-SHA pinning, credential-free checkouts, and automated PR dependency review.
-- **Zero-secret baseline** → Core verification passes immediately on fresh checkouts while optional integrations remain dormant until configured.
-- **Atomic repository setup** → Zero-dependency [`scripts/init.py`](scripts/init.py) configures repository URLs, default branches, branding, and validation mode with rollback safety.
-- **AI-native & governed** → Canonical [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) instructions, five reusable agent workflows, YAML issue forms, and DCO sign-off.
+- **Hardened CI out of the box** → Least-privilege permissions, full commit-SHA pinning, and PR dependency review that pass immediately with zero custom secrets.
+- **Opt-in automation** → CodeQL analysis, PR labeling, contributor onboarding comments, release drafts, Slack notifications, and multi-platform container builds stay dormant until enabled.
+- **Guided repository setup** → A zero-dependency initializer ([`scripts/init.py`](scripts/init.py)) configures URLs, default branches, branding, and validation mode with dry-run preview and rollback safety.
+- **Shared AI guardrails** → Canonical instructions in [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) paired with five reusable agent workflows, YAML issue forms, and DCO sign-off.
 
-## Five Reusable AI Agent Workflows
+## AI Agent Workflows
 
-[`AGENTS.md`](AGENTS.md) serves as the single canonical instruction file, imported directly by [`CLAUDE.md`](CLAUDE.md) (`@AGENTS.md`) so every coding agent shares one set of guardrails without duplicating prompts. Task-specific agent workflows live under [`.agents/skills/`](.agents/skills/) and load on demand:
+[`AGENTS.md`](AGENTS.md) acts as the single instruction entrypoint for coding agents (imported directly by [`CLAUDE.md`](CLAUDE.md) via `@AGENTS.md`). Task-specific workflows live under [`.agents/skills/`](.agents/skills/) and load on demand:
 
-| Workflow | When It Activates | What It Enforces |
-| --- | --- | --- |
-| [`repo-navigation`](.agents/skills/repo-navigation/SKILL.md) | Orienting in a repo, tracing config ownership, or upgrading downstream | Reads `Makefile` and manifests first, maps canonical owners, and preserves downstream `CODEOWNERS`, CI matrices, and labels |
-| [`documentation`](.agents/skills/documentation/SKILL.md) | Editing `README.md`, `CONTRIBUTING.md`, `docs/`, or branding | Enforces single-source doc ownership, accurate CLI/workflow references, valid relative links and heading anchors, and accessible light/dark visuals |
-| [`github-workflows`](.agents/skills/github-workflows/SKILL.md) | Creating, editing, or auditing `.github/workflows/` or Dependabot | Enforces portable triggers, fork PR isolation, read-only/empty top-level permissions, commit-SHA pinning, `env:` input isolation, and opt-in gating |
-| [`testing`](.agents/skills/testing/SKILL.md) | Reproducing bugs, adding regression tests, or gathering verification evidence | Reproduces failures first, tests real entry points and failure modes inside isolated `tempfile` fixtures, and runs `make check` once without duplicate runs |
-| [`code-review`](.agents/skills/code-review/SKILL.md) | Reviewing staged/unstaged diffs or preparing pull requests | Audits regressions, input-to-sink security, behavior test coverage, doc sync, and `CONTRIBUTING.md` DCO rules without fabricating sign-offs |
-
-<details>
-<summary>Inspect inputs, guardrails, and verification outputs across all five workflows</summary>
-
-1. **[`repo-navigation`](.agents/skills/repo-navigation/SKILL.md)** — Inspects `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `Makefile`, package manifests, `.github/`, `docs/`, `scripts/`, and `git status`. Ensures edits go into canonical source files (never generated outputs) and selective upgrades compare recorded source SHAs without overwriting project customizations.
-2. **[`documentation`](.agents/skills/documentation/SKILL.md)** — Inspects canonical doc owners alongside underlying code, YAML workflows, and `.github/readme/images/` assets. Requires checking commands from a fresh-checkout mindset, validating `#heading-anchor` links, preserving `<picture>` light/dark SVG pairs, and updating docs in the same PR as behavior changes.
-3. **[`github-workflows`](.agents/skills/github-workflows/SKILL.md)** — Inspects workflow YAML, `.github/labeler.yml`, `.github/release-drafter.yml`, `docs/workflow-policy.md`, and upstream `action.yml` manifests. Enforces explicit push branches (`["main", "master"]`), zero untrusted fork execution in `pull_request_target`, `upload: never` on fork CodeQL runs, `persist-credentials: false`, explicit job `timeout-minutes`, and `actionlint` verification.
-4. **[`testing`](.agents/skills/testing/SKILL.md)** — Inspects `Makefile` targets (`make check`, `make validate`, `make validate-generated`, `make test`), `scripts/validate.py`, `scripts/init.py`, and `tests/`. Prohibits source-text greps as substitutes for behavior tests and bans live network calls, label writes, or working-tree mutations during tests.
-5. **[`code-review`](.agents/skills/code-review/SKILL.md)** — Inspects `git status`, `git diff`, `git diff --cached`, commit history/DCO lines, callers, edge cases, workflow configs, and tests. Reports severity-ordered findings with file paths, line numbers, trigger conditions, and minimal fixes while separating verified defects from open questions.
-
-</details>
+- **[`repo-navigation`](.agents/skills/repo-navigation/SKILL.md)** → Finds verified build and test commands before editing, traces config ownership to canonical sources, and preserves downstream customizations during upgrades.
+- **[`documentation`](.agents/skills/documentation/SKILL.md)** → Keeps operational details single-sourced across docs, verifies relative links and heading anchors, and keeps light/dark visuals accessible.
+- **[`github-workflows`](.agents/skills/github-workflows/SKILL.md)** → Audits Actions and Dependabot changes for portable branch triggers, fork PR isolation, read-only default permissions, commit-SHA pinning, and safe input handling.
+- **[`testing`](.agents/skills/testing/SKILL.md)** → Writes behavior-focused tests inside isolated temporary directories covering failure and boundary cases without live side effects or redundant runs.
+- **[`code-review`](.agents/skills/code-review/SKILL.md)** → Reviews diffs by severity for regressions, input-to-sink security, test coverage, documentation sync, and DCO sign-off rules.
 
 All agent-assisted contributions require human review and `git commit -s` DCO sign-off.
 
-## CI and Automation Workflows
+## CI and Security
 
-All GitHub Actions workflows stay self-contained inside [`.github/workflows/`](.github/workflows/) so projects operate cleanly without cross-repo coupling or custom secrets:
+Workflows live self-contained in [`.github/workflows/`](.github/workflows/) with no cross-repo coupling:
 
-- **Zero-secret baseline** → [`ci.yml`](.github/workflows/ci.yml) verifies required community and security docs (and hosts project build/test steps), [`template-validation.yml`](.github/workflows/template-validation.yml) runs dual-mode static validation plus `actionlint`, and [`dependency-review.yml`](.github/workflows/dependency-review.yml) blocks PRs introducing vulnerable dependencies on public repos.
-- **Gated opt-in automation** → [`codeql-analysis.yml`](.github/workflows/codeql-analysis.yml), [`labeler.yml`](.github/workflows/labeler.yml), [`label-commenter.yml`](.github/workflows/label-commenter.yml), [`release-drafter.yml`](.github/workflows/release-drafter.yml), [`slack.yml`](.github/workflows/slack.yml), and [`multi-platform.yml`](.github/workflows/multi-platform.yml) stay dormant on downstream repositories until enabled via `ENABLE_*` variables, secrets, or manual dispatch.
-- **Dependency hygiene** → [`.github/dependabot.yml`](.github/dependabot.yml) groups weekly minor/patch updates for Actions and Python tooling with a 7-day cooldown.
+- **Baseline checks** → [`ci.yml`](.github/workflows/ci.yml) verifies required community docs and hosts project build/test steps, [`template-validation.yml`](.github/workflows/template-validation.yml) runs YAML/security/link checks plus `actionlint`, and [`dependency-review.yml`](.github/workflows/dependency-review.yml) blocks PRs introducing vulnerable dependencies.
+- **Optional automation** → [`codeql-analysis.yml`](.github/workflows/codeql-analysis.yml), [`labeler.yml`](.github/workflows/labeler.yml), [`label-commenter.yml`](.github/workflows/label-commenter.yml), [`release-drafter.yml`](.github/workflows/release-drafter.yml), [`slack.yml`](.github/workflows/slack.yml), and [`multi-platform.yml`](.github/workflows/multi-platform.yml) stay disabled on new repositories until opted in.
+- **Dependency updates** → [`.github/dependabot.yml`](.github/dependabot.yml) batches weekly minor and patch updates for Actions and Python tooling with a 7-day cooldown.
 
-<details>
-<summary>See workflow triggers, gating variables, and security controls</summary>
-
-See [`docs/workflow-policy.md`](docs/workflow-policy.md) for the complete architecture diagram, per-workflow permission/timeout breakdown, `ENABLE_*` opt-in matrix (`ENABLE_DEPENDENCY_REVIEW`, `ENABLE_TRIAGE`, `ENABLE_RELEASE_DRAFTS`, `ENABLE_CODEQL`), and `SLACK_CHANNEL` / `SLACK_BOT_TOKEN` configuration.
-
-</details>
+See the [Workflow Policy](docs/workflow-policy.md) for triggers, permissions, and `ENABLE_*` configuration details.
 
 ## Getting Started
 
-1. Clone your repository and configure repository metadata:
+1. Clone the repository and configure your project details:
    ```bash
    python3 scripts/init.py --dry-run   # preview planned edits
    python3 scripts/init.py             # apply configuration
    ```
-2. Follow the **[Getting Started Guide](docs/getting-started.md)** to customize language CI, labels, and branch protection.
-
-> [!TIP]
-> **Zero extra packages required to initialize:** `scripts/init.py` uses Python's standard library only, validates every input, writes atomically, and rolls back automatically if any step fails.
+2. Follow the **[Getting Started Guide](docs/getting-started.md)** to wire language CI, verify labels, and protect your default branch.
 
 ### Local Verification
 
 Run `make check` locally, or `make validate-generated` after initializing a new project repository.
 
 <details>
-<summary>Show local verification setup (Python 3 + Make, no credentials needed)</summary>
+<summary>Show local verification commands (Python 3 + Make)</summary>
 
 ```bash
 python3 -m venv .venv
@@ -101,16 +76,14 @@ python3 -m pip install -r requirements-dev.txt
 make check
 ```
 
-See [Local Checks](CONTRIBUTING.md#local-checks) to run checks directly without Make.
+See [Local Checks](CONTRIBUTING.md#local-checks) to run validation and tests directly without Make.
 
 </details>
-
-### Setup Flow
 
 ```mermaid
 flowchart LR
   A(["1. Create repo"]) --> B(["2. Run init.py"])
-  B --> C(["3. Validate checks"])
+  B --> C(["3. Verify checks"])
   C --> D(["4. Customize CI"])
   D --> E(["5. Protect branch"])
 
@@ -125,24 +98,13 @@ flowchart LR
 > [!NOTE]
 > Switch permanently to generic checks with `python3 scripts/init.py --retire-template-tests`, or port upstream improvements selectively via the [Upgrade Guide](docs/setup.md#review-template-updates).
 
-## What's Included
-
-| Component | What You Get |
-| --- | --- |
-| **[Workflows & CI](.github/workflows/)** | Baseline CI, PR dependency review, dual-mode validation, and gated automation |
-| **[Issue & PR Forms](.github/ISSUE_TEMPLATE/)** | Four YAML issue forms, chooser config, and [PR checklist](.github/PULL_REQUEST_TEMPLATE.md) |
-| **[AI Agent Workflows](AGENTS.md)** | Canonical instructions, [`CLAUDE.md`](CLAUDE.md) import, and [five task workflows](.agents/skills/) |
-| **[Init & Validation](scripts/init.py)** | Stdlib initializer, [`validate.py`](scripts/validate.py), [`Makefile`](Makefile), and unit tests |
-| **[Automation Config](.github/dependabot.yml)** | Weekly Dependabot updates, [path labeler](.github/labeler.yml), and [release drafter](.github/release-drafter.yml) |
-| **[Policies & License](CONTRIBUTING.md)** | DCO workflow, [Security Policy](SECURITY.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Apache-2.0](LICENSE) |
-
 ## Documentation
 
 | Guide | Audience | Covers |
 | --- | --- | --- |
-| **[Getting Started](docs/getting-started.md)** | New repositories | Initializer flags, file disposition, labels, and branch hardening |
+| **[Getting Started](docs/getting-started.md)** | New repositories | Initializer flags, file disposition, labels, and branch protection |
 | **[Setup & Maintenance](docs/setup.md)** | Maintainers | Repository maintenance, validation modes, and selective upgrades |
-| **[Workflow Policy](docs/workflow-policy.md)** | CI & security authors | Triggers, `ENABLE_*` opt-ins, permissions, and secrets |
+| **[Workflow Policy](docs/workflow-policy.md)** | CI & security authors | Triggers, `ENABLE_*` switches, permissions, and secrets |
 | **[Templates & Labels](docs/templates-and-labels.md)** | Triage & maintainers | YAML issue forms, chooser config, and label ownership |
 
 ## Join the Blowhorn Community
