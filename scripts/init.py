@@ -248,6 +248,14 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
                 flags=re.DOTALL,
             )
     if external_brand:
+        for marker in ("template-brand", "template-ecosystem"):
+            updated = re.sub(
+                rf"[ \t]*<!-- {marker}:start -->.*?<!-- {marker}:end -->[ \t]*\n\n?",
+                "",
+                updated,
+                count=1,
+                flags=re.DOTALL,
+            )
         updated = re.sub(
             r'\s*<a href="https://blowhorn\.ai/">\s*<picture>.*?</picture>\s*</a>\s*\n',
             "\n",

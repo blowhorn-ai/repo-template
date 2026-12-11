@@ -13,6 +13,13 @@
   <h5><i>If you like this project, please <a href="https://github.com/blowhorn-ai/repo-template/stargazers">★</a> star this repository to show your support!</i></h5>
   <!-- template-cta:end -->
 
+  <!-- template-brand:start -->
+  <p>BLOWHORN IS A LAYER5 OPEN-SOURCE PROJECT</p>
+  <p>
+    <a href="https://layer5.io"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/layer5-logo-on-dark.svg"><img src=".github/readme/images/layer5-logo.svg" width="210" alt="Layer5"></picture></a>
+  </p>
+  <!-- template-brand:end -->
+
   <!-- project-title:start -->
   <p>Start a new repository with working CI, security checks, issue forms, and five guides for AI coding tools, configured in one command with no secrets to set up first.</p>
   <!-- project-title:end -->
@@ -110,6 +117,19 @@ make check
     </picture>
   </p>
 </div>
+
+<!-- template-ecosystem:start -->
+<div align="center">
+  <h2>Part of the Blowhorn AI &amp; Layer5 Ecosystem</h2>
+  <p>Built across Blowhorn AI open-source projects, sharing one set of CI checks, security policies, and contributor workflows.</p>
+  <p>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/ecosystem-projects-on-dark.svg">
+      <img src=".github/readme/images/ecosystem-projects.svg" width="820" alt="Blowhorn open-source projects built by Layer5: Blowhorn App, Blowhorn MCP, Tells, and Shared Standard">
+    </picture>
+  </p>
+</div>
+<!-- template-ecosystem:end -->
 
 <div align="center">
   <h2>Community</h2>

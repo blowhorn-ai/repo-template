@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 196" role="img" aria-label="Blowhorn AI open-source ecosystem in dark mode powered by Layer5">
+  <title>Blowhorn AI and Layer5 Ecosystem</title>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="818" height="194" rx="12" fill="#0D1117" stroke="#30363D"/>
+  <path d="M1 13a12 12 0 0 1 12-12h794a12 12 0 0 1 12 12v23H1V13Z" fill="#161B22"/>
+  <line x1="1" y1="36" x2="819" y2="36" stroke="#30363D"/>
+  <text x="20" y="23" class="sans" font-size="12" font-weight="700" fill="#FFFFFF">Blowhorn Open-Source Projects</text>
+  <text x="800" y="23" text-anchor="end" class="sans" font-size="11.5" font-weight="600" fill="#4FD4C4">Built by Layer5, Inc.</text>
+
+  <!-- Card 1: blowhorn.ai -->
+  <rect x="16" y="52" width="186" height="128" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="16" y="52" width="186" height="4" rx="2" fill="#EE5A44"/>
+  <text x="30" y="77" class="sans" font-size="13.5" font-weight="700" fill="#FFFFFF">Blowhorn App</text>
+  <text x="30" y="96" class="mono" font-size="11" fill="#58A6FF">blowhorn.ai</text>
+  <text x="30" y="120" class="sans" font-size="12" fill="#E6EDF3">macOS app &amp; Chrome</text>
+  <text x="30" y="138" class="sans" font-size="12" fill="#E6EDF3">extension with checksum</text>
+  <text x="30" y="156" class="sans" font-size="12" fill="#E6EDF3">verified GitHub releases</text>
+
+  <!-- Card 2: blowhorn-mcp -->
+  <rect x="216" y="52" width="186" height="128" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="216" y="52" width="186" height="4" rx="2" fill="#00B39F"/>
+  <text x="230" y="77" class="sans" font-size="13.5" font-weight="700" fill="#FFFFFF">Blowhorn MCP</text>
+  <text x="230" y="96" class="mono" font-size="11" fill="#58A6FF">mcp.blowhorn.ai</text>
+  <text x="230" y="120" class="sans" font-size="12" fill="#E6EDF3">Hosted OAuth MCP</text>
+  <text x="230" y="138" class="sans" font-size="12" fill="#E6EDF3">server with 37 scoped</text>
+  <text x="230" y="156" class="sans" font-size="12" fill="#E6EDF3">read and write tools</text>
+
+  <!-- Card 3: tells -->
+  <rect x="416" y="52" width="186" height="128" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="416" y="52" width="186" height="4" rx="2" fill="#EBC017"/>
+  <text x="430" y="77" class="sans" font-size="13.5" font-weight="700" fill="#FFFFFF">Tells</text>
+  <text x="430" y="96" class="mono" font-size="11" fill="#58A6FF">tells.blowhorn.ai</text>
+  <text x="430" y="120" class="sans" font-size="12" fill="#E6EDF3">Open bot detection &amp;</text>
+  <text x="430" y="138" class="sans" font-size="12" fill="#E6EDF3">fingerprint catalog with</text>
+  <text x="430" y="156" class="sans" font-size="12" fill="#E6EDF3">Homebrew CLI tap</text>
+
+  <!-- Card 4: Layer5 Open Source -->
+  <rect x="616" y="52" width="188" height="128" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="616" y="52" width="188" height="4" rx="2" fill="#4493F8"/>
+  <text x="630" y="77" class="sans" font-size="13.5" font-weight="700" fill="#FFFFFF">Shared Standard</text>
+  <text x="630" y="96" class="mono" font-size="11" fill="#58A6FF">Apache-2.0 · DCO</text>
+  <text x="630" y="120" class="sans" font-size="12" fill="#E6EDF3">Security checks, CodeQL,</text>
+  <text x="630" y="138" class="sans" font-size="12" fill="#E6EDF3">dependency review, and</text>
+  <text x="630" y="156" class="sans" font-size="12" fill="#E6EDF3">Layer5 community Slack</text>
+</svg>
