@@ -206,21 +206,38 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
     updated = text
     if project_name:
         escaped_name = html.escape(project_name, quote=False)
-        updated = re.sub(
-            r"<h1>.*?</h1>",
-            lambda _: f"<h1>{escaped_name}</h1>",
-            updated,
-            count=1,
-        )
+        if re.search(r"<h1>.*?</h1>", updated, flags=re.DOTALL):
+            updated = re.sub(
+                r"<h1>.*?</h1>",
+                lambda _: f"<h1>{escaped_name}</h1>",
+                updated,
+                count=1,
+            )
+        else:
+            updated = re.sub(
+                r"([ \t]*<!-- project-title:start -->)",
+                lambda m: f"  <h1>{escaped_name}</h1>\n\n{m.group(1)}",
+                updated,
+                count=1,
+            )
     if description:
         escaped_desc = html.escape(description, quote=False)
-        updated = re.sub(
-            r"(<h1>.*?</h1>\s*\n\s*<p>)(.*?)(</p>)",
-            lambda m: f"{m.group(1)}{escaped_desc}{m.group(3)}",
-            updated,
-            count=1,
-            flags=re.DOTALL,
-        )
+        if "<!-- project-title:start -->" in updated:
+            updated = re.sub(
+                r"(<!-- project-title:start -->\s*\n\s*<p>)(.*?)(</p>)",
+                lambda m: f"{m.group(1)}{escaped_desc}{m.group(3)}",
+                updated,
+                count=1,
+                flags=re.DOTALL,
+            )
+        else:
+            updated = re.sub(
+                r"(<h1>.*?</h1>\s*\n\s*<p>)(.*?)(</p>)",
+                lambda m: f"{m.group(1)}{escaped_desc}{m.group(3)}",
+                updated,
+                count=1,
+                flags=re.DOTALL,
+            )
     if project_name or external_brand:
         for marker in ("template-cta", "template-showcase", "template-stargazers"):
             updated = re.sub(
@@ -238,9 +255,9 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
             count=1,
             flags=re.DOTALL,
         )
+        updated = updated.replace("#join-the-blowhorn-community", "#community-and-contributing")
         updated = updated.replace("## Join the Blowhorn Community", "## Community and Contributing")
         generic_community = (
-            "- **Contributing** -> [`CONTRIBUTING.md`](CONTRIBUTING.md)\n"
             "- **Code of Conduct** -> [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)\n"
             "- **Security** -> [`SECURITY.md`](SECURITY.md)\n"
         )

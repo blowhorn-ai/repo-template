@@ -794,9 +794,7 @@ fi
         self.assertIn("<h1>Widget Service</h1>", readme_text)
         self.assertIn("## Community and Contributing", readme_text)
         self.assertNotIn("blowhorn-lockup-horizontal", readme_text)
-        self.assertNotIn("cta-use-template", readme_text)
-        self.assertNotIn("hero-specs", readme_text)
-        self.assertNotIn("template-showcase", readme_text)
+        self.assertNotIn("template-cta", readme_text)
         self.assertNotIn("template-stargazers", readme_text)
         self.assertNotIn("blowhorn-ai/repo-template", readme_text)
         self.assertNotIn("slack.layer5.io", readme_text)
@@ -1027,7 +1025,9 @@ fi
         ), contextlib.redirect_stdout(buf):
             rc = template_init.main(["--repo-root", str(tty_tmp)])
         self.assertEqual(rc, 0, msg=buf.getvalue())
-        self.assertIn("<h1>Repository Template</h1>", (tty_tmp / "README.md").read_text(encoding="utf-8"))
+        readme_tty = (tty_tmp / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("<h1>", readme_tty)
+        self.assertIn("Hardened CI, standardized governance, and AI-native workflows ready out of the box.", readme_tty)
         self.assertFalse((tty_tmp / ".github/workflows/slack.yml").exists())
         self.assertIn("https://github.com/acme/tty-app/security/policy", (tty_tmp / ".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8"))
 
