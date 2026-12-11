@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114 32" role="img" aria-label="11 Platforms in dark mode">
+  <title>11 Platforms</title>
+  <rect x="0.75" y="0.75" width="112.5" height="30.5" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1.2"/>
+  <rect x="11.5" y="10.5" width="4.5" height="4.5" rx="1" fill="#4FD4C4"/>
+  <rect x="18" y="10.5" width="4.5" height="4.5" rx="1" fill="#00D3A9"/>
+  <rect x="11.5" y="17" width="4.5" height="4.5" rx="1" fill="#00D3A9"/>
+  <rect x="18" y="17" width="4.5" height="4.5" rx="1" fill="#4FD4C4"/>
+  <text x="29" y="20" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#E6EDF3">11 Platforms</text>
+</svg>
