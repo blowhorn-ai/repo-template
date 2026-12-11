@@ -11,7 +11,7 @@
   <circle cx="22" cy="17" r="5" fill="#EE5A44"/>
   <circle cx="38" cy="17" r="5" fill="#EBC017"/>
   <circle cx="54" cy="17" r="5" fill="#00B39F"/>
-  <text x="380" y="21" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#9198A1">zsh — scripts/init.py</text>
+  <text x="380" y="21" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#9198A1">scripts/init.py (zsh)</text>
 
   <text x="24" y="62" class="mono" fill="#FF7B66" font-weight="700">$ <tspan fill="#FFFFFF" font-weight="600">python3 scripts/init.py</tspan></text>
   <text x="24" y="88" class="mono" fill="#9198A1">Target GitHub repository: <tspan fill="#E6EDF3" font-weight="600">your-org/my-service</tspan></text>

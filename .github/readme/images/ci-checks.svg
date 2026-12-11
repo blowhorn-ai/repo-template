@@ -15,10 +15,10 @@
   <rect x="260" y="9" width="90" height="20" rx="10" fill="#DAFBE1" stroke="#ACEEBB"/>
   <text x="305" y="22.5" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#1A7F37">No secrets</text>
 
-  <text x="20" y="70" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan class="mono" font-weight="600" fill="#1F2328">ci.yml</tspan> <tspan fill="#59636E">— Docs check &amp; project CI</tspan></text>
-  <text x="20" y="106" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan class="mono" font-weight="600" fill="#1F2328">template-validation</tspan> <tspan fill="#59636E">— YAML + actionlint</tspan></text>
-  <text x="20" y="142" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan class="mono" font-weight="600" fill="#1F2328">dependency-review</tspan> <tspan fill="#59636E">— Vulnerable PR deps</tspan></text>
-  <text x="20" y="178" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan class="mono" font-weight="600" fill="#1F2328">dependabot.yml</tspan> <tspan fill="#59636E">— Weekly + 7d delay</tspan></text>
+  <text x="20" y="70" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan class="mono" font-weight="600" fill="#1F2328">ci.yml:</tspan> <tspan fill="#59636E">Docs check &amp; project CI</tspan></text>
+  <text x="20" y="106" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan class="mono" font-weight="600" fill="#1F2328">template-validation:</tspan> <tspan fill="#59636E">YAML + actionlint</tspan></text>
+  <text x="20" y="142" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan class="mono" font-weight="600" fill="#1F2328">dependency-review:</tspan> <tspan fill="#59636E">Vulnerable PR deps</tspan></text>
+  <text x="20" y="178" class="sans" font-size="12.5" fill="#1A7F37">✓ <tspan class="mono" font-weight="600" fill="#1F2328">dependabot.yml:</tspan> <tspan fill="#59636E">Weekly + 7d delay</tspan></text>
   <text x="20" y="208" class="sans" font-size="11.5" fill="#59636E">Green out of the box on new repositories</text>
 
   <!-- Right panel -->
