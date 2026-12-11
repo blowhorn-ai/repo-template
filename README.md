@@ -33,7 +33,7 @@
   <p>
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/init-terminal-on-dark.svg">
-      <img src=".github/readme/images/init-terminal.svg" width="720" alt="Terminal preview of scripts/init.py updating repository links and workflow branches">
+      <img src=".github/readme/images/init-terminal.svg" width="820" alt="Terminal preview of scripts/init.py updating repository links and workflow branches">
     </picture>
   </p>
 </div>
@@ -86,7 +86,7 @@ make check
   <p>
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/ci-checks-on-dark.svg">
-      <img src=".github/readme/images/ci-checks.svg" width="740" alt="Comparison of automatic baseline CI checks and opt-in automation workflows">
+      <img src=".github/readme/images/ci-checks.svg" width="820" alt="Comparison of automatic baseline CI checks and opt-in automation workflows">
     </picture>
   </p>
 </div>
@@ -106,22 +106,19 @@ make check
   <p>
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/issue-forms-on-dark.svg">
-      <img src=".github/readme/images/issue-forms.svg" width="720" alt="Preview of GitHub issue chooser with Bug Report, Feature Request, Documentation, and CI forms">
+      <img src=".github/readme/images/issue-forms.svg" width="820" alt="Preview of GitHub issue chooser with Bug Report, Feature Request, Documentation, and CI forms">
     </picture>
   </p>
 </div>
 
-<!-- template-brand:start -->
-<div align="center">
-  <p>
-    <a href="https://layer5.io"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/layer5-logo-on-dark.svg"><img src=".github/readme/images/layer5-logo.svg" width="180" alt="Layer5"></picture></a>
-  </p>
-</div>
-<!-- template-brand:end -->
-
 <!-- template-ecosystem:start -->
 <div align="center">
   <h2>Part of the Blowhorn AI &amp; Layer5 Ecosystem</h2>
+  <!-- template-brand:start -->
+  <p>
+    <a href="https://layer5.io"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/layer5-logo-on-dark.svg"><img src=".github/readme/images/layer5-logo.svg" width="160" alt="Layer5"></picture></a>
+  </p>
+  <!-- template-brand:end -->
   <p>Built by Layer5 across Blowhorn desktop apps, Chrome extensions, hosted MCP tooling, and open browser security standards.</p>
   <p>
     <picture>
