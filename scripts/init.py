@@ -222,20 +222,14 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
             flags=re.DOTALL,
         )
     if project_name or external_brand:
-        updated = re.sub(
-            r"[ \t]*<!-- template-cta:start -->.*?<!-- template-cta:end -->[ \t]*\n\n?",
-            "",
-            updated,
-            count=1,
-            flags=re.DOTALL,
-        )
-        updated = re.sub(
-            r"[ \t]*<!-- template-showcase:start -->.*?<!-- template-showcase:end -->[ \t]*\n\n?",
-            "",
-            updated,
-            count=1,
-            flags=re.DOTALL,
-        )
+        for marker in ("template-cta", "template-showcase", "template-stargazers"):
+            updated = re.sub(
+                rf"[ \t]*<!-- {marker}:start -->.*?<!-- {marker}:end -->[ \t]*\n\n?",
+                "",
+                updated,
+                count=1,
+                flags=re.DOTALL,
+            )
     if external_brand:
         updated = re.sub(
             r'\s*<a href="https://blowhorn\.ai/">\s*<picture>.*?</picture>\s*</a>\s*\n',
@@ -244,14 +238,23 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
             count=1,
             flags=re.DOTALL,
         )
+        updated = updated.replace("## Join the Blowhorn Community", "## Community and Contributing")
+        generic_community = (
+            "- **Contributing** -> [`CONTRIBUTING.md`](CONTRIBUTING.md)\n"
+            "- **Code of Conduct** -> [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)\n"
+            "- **Security** -> [`SECURITY.md`](SECURITY.md)\n"
+        )
         updated = re.sub(
-            r'<p>\s*<a href="https://slack\.layer5\.io">.*?</p>[ \t]*\n\n?',
-            "",
+            r"<!-- template-community:start -->.*?<!-- template-community:end -->[ \t]*\n?",
+            generic_community,
             updated,
             count=1,
             flags=re.DOTALL,
         )
-        updated = updated.replace("- [Blowhorn Documentation](https://blowhorn.ai/docs/)\n", "")
+        updated = updated.replace(
+            " Replace the logos in [`.github/readme/images/`](.github/readme/images/) and community links when adapting outside Blowhorn AI.",
+            "",
+        )
     return updated
 
 

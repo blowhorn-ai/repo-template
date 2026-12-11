@@ -390,7 +390,7 @@ class ValidationTests(unittest.TestCase):
         self._assert_fails(validate.validate_markdown_links, "theme-aware <picture> SVG logo")
 
         readme.write_text(
-            orig_readme.replace('<img src=".github/readme/images/slack-mark.svg" width="24" height="24" align="absmiddle" alt="Slack">', ""),
+            re.sub(r'<img[^>]+slack-mark\.svg[^>]*>', "", orig_readme),
             encoding="utf-8",
         )
         self._assert_fails(validate.validate_markdown_links, "Slack mark SVG")
@@ -792,12 +792,16 @@ fi
 
         readme_text = self._path("README.md").read_text(encoding="utf-8")
         self.assertIn("<h1>Widget Service</h1>", readme_text)
+        self.assertIn("## Community and Contributing", readme_text)
         self.assertNotIn("blowhorn-lockup-horizontal", readme_text)
         self.assertNotIn("cta-use-template", readme_text)
         self.assertNotIn("hero-specs", readme_text)
         self.assertNotIn("template-showcase", readme_text)
+        self.assertNotIn("template-stargazers", readme_text)
+        self.assertNotIn("blowhorn-ai/repo-template", readme_text)
         self.assertNotIn("slack.layer5.io", readme_text)
         self.assertNotIn("blowhorn.ai/docs", readme_text)
+        self.assertNotIn("adapting outside Blowhorn AI", readme_text)
 
         makefile_text = self._path("Makefile").read_text(encoding="utf-8")
         self.assertIn("validate:\n\tpython3 scripts/validate.py --mode generated\n", makefile_text)
