@@ -35,6 +35,7 @@
 </div>
 
 <div align="center">
+  <img src=".github/readme/images/terminal-icon.svg" width="38" height="33" alt="Terminal prompt">
   <h2>Configure a New Repo in Seconds</h2>
   <p>Clone your repository and run one Python command. It updates links, sets your default branch, removes workflows you don't need, and rolls back automatically if anything fails.</p>
   <p>
@@ -66,6 +67,7 @@ make check
 </details>
 
 <div align="center">
+  <img src=".github/readme/images/agent-prompt-icon.svg" width="38" height="33" alt="AI agent prompt">
   <h2>Five Workflows for AI Coding Tools</h2>
   <p>Instead of repeating instructions across different tools, every coding assistant reads <code>AGENTS.md</code> (and <code>CLAUDE.md</code> imports it automatically). When a task matches one of these five areas, it loads the matching guide from <code>.agents/skills/</code>.</p>
   <p>
@@ -120,8 +122,26 @@ make check
 
 <!-- template-ecosystem:start -->
 <div align="center">
-  <h2>Part of the Blowhorn AI &amp; Layer5 Ecosystem</h2>
-  <p>Built across Blowhorn AI open-source projects, sharing one set of CI checks, security policies, and contributor workflows.</p>
+  <p>
+    <a href="https://blowhorn.ai"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/app-icon-dark.svg"><img src=".github/readme/images/app-icon-light.svg" width="46" height="46" alt="Blowhorn app icon"></picture></a>
+  </p>
+  <p>
+    <a href="https://blowhorn.ai"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/co-brand-lockup-on-dark.svg"><img src=".github/readme/images/co-brand-lockup.svg" width="340" alt="Layer5 and Blowhorn lockup"></picture></a>
+  </p>
+  <h2>Blowhorn AI Milestones &amp; Ecosystem</h2>
+  <p>Built under Layer5, Inc. stewardship across desktop apps, Chrome extensions, hosted MCP tooling, and open browser security standards.</p>
+  <p>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/milestone-highlights-on-dark.svg">
+      <img src=".github/readme/images/milestone-highlights.svg" width="820" alt="Blowhorn verified milestones: 11 platforms and 35 actions, 37 hosted MCP tools, v3.0.11 notarized releases, and 18 open bot checks">
+    </picture>
+  </p>
+  <p>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/product-architecture-on-dark.svg">
+      <img src=".github/readme/images/product-architecture.svg" width="820" alt="Local-first Blowhorn architecture connecting AI tools and MCP queue through the signed desktop app to Chrome and platform APIs">
+    </picture>
+  </p>
   <p>
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/readme/images/ecosystem-projects-on-dark.svg">
@@ -129,6 +149,15 @@ make check
     </picture>
   </p>
 </div>
+
+<details>
+<summary>Explore Blowhorn apps, packages, and brand assets</summary>
+
+- **Desktop &amp; Browser**: [Blowhorn Download (`v3.0.11`)](https://blowhorn.ai/download/) · [GitHub Releases](https://github.com/blowhorn-ai/blowhorn-site/releases) · [Chrome Web Store Extension](https://chromewebstore.google.com/detail/fcflpiagmpcfifgknledeknedfopnapf) · [Supported Platforms (`11` platforms · `35` actions)](https://blowhorn.ai/integrations/)
+- **AI &amp; CLI Tooling**: [Blowhorn MCP (`37` hosted tools)](https://github.com/blowhorn-ai/blowhorn-mcp) · [`blowhorn-axi` on npm (`1.31.8`)](https://www.npmjs.com/package/blowhorn-axi)
+- **Standards &amp; Brand**: [Tells Bot Check (`18` open checks)](https://github.com/blowhorn-ai/tells) · [`blowhorn-tells` on npm (`0.3.11`)](https://www.npmjs.com/package/blowhorn-tells) · [Live Check (`tells.blowhorn.ai`)](https://tells.blowhorn.ai/) · [Official Brand Kit](https://blowhorn.ai/brand/)
+
+</details>
 <!-- template-ecosystem:end -->
 
 <div align="center">
@@ -140,8 +169,9 @@ make check
 <div align="center">
   <table>
     <tr>
-      <td align="center" width="100">
-        <a href="https://slack.layer5.io"><img src=".github/readme/images/slack-mark.svg" width="56" height="56" alt="Layer5 Slack"></a>
+      <td align="center" width="110">
+        <p><img src=".github/readme/images/community.svg" width="54" height="41" alt="Layer5 and Blowhorn Community"></p>
+        <a href="https://slack.layer5.io"><img src=".github/readme/images/slack-mark.svg" width="44" height="44" alt="Layer5 Slack"></a>
       </td>
       <td>
         <a href="https://slack.layer5.io"><strong>Join Layer5 Slack</strong></a> · Ask setup questions and meet contributors<br>
