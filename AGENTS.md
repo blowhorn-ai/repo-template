@@ -4,7 +4,7 @@ Canonical instructions for AI coding agents working in `blowhorn-ai/repo-templat
 
 ## Purpose and Architecture
 
-- This repository is a GitHub repository template; maintain all template files directly at the repository root.
+- This repository is a single-root GitHub repository template; maintain template files directly at the root (no mirrored `upstream/` directory).
 - **Maintaining `repo-template`**: Follow the [Setup & Maintenance Guide](docs/setup.md) and keep workflows, validation, and documentation generic and portable.
 - **Working in a generated repository**: Follow the [Getting Started Guide](docs/getting-started.md) to run `scripts/init.py`, replace template identity, update the repository map and verified commands below, and switch validation to `--mode generated` (or retire template-only checks) once project CI is active.
 

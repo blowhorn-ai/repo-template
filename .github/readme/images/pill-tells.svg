@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 32" role="img" aria-label="Tells Bot Check">
-  <title>Tells Bot Check</title>
-  <rect x="0.75" y="0.75" width="130.5" height="30.5" rx="8" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1.2"/>
-  <circle cx="17" cy="16" r="5.5" fill="none" stroke="#97683A" stroke-width="1.5"/>
-  <circle cx="17" cy="16" r="2.1" fill="#EBC017"/>
-  <text x="29" y="20" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F2328">Tells Bot Check</text>
-</svg>

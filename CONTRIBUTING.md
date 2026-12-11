@@ -18,7 +18,7 @@ Thank you for contributing. All participants are expected to follow our [Code of
    ```bash
    git switch -c feat/short-description upstream/<default-branch>
    ```
-6. **Install dependencies**: Follow [Local Verification](README.md#local-verification) in the README before making changes.
+6. **Install dependencies**: Follow [Verify the Template](README.md#verify-the-template) in the README before making changes.
 
 ## Local checks
 

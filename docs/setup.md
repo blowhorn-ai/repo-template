@@ -6,7 +6,7 @@ This guide covers maintaining `blowhorn-ai/repo-template` itself and selectively
 
 ## Maintaining `repo-template`
 
-`repo-template` keeps all template files directly at the repository root, so GitHub's **Use this template** copies one clean baseline tree without extra wrapper directories.
+`repo-template` uses a **single-root repository structure** (the historical duplicate `upstream/` mirror was removed in Issue #3 / PR #7), so GitHub's **Use this template** copies one clean baseline directly from the root tree.
 
 When contributing to or maintaining the template repository:
 
@@ -26,7 +26,7 @@ When contributing to or maintaining the template repository:
 [`scripts/validate.py`](../scripts/validate.py) supports two modes so template maintenance checks stay strict without blocking downstream customization:
 
 - **`--mode template` (default on `repo-template`, run via `make validate` / `make check`)**:
-  - Enforces `[GitHub schema]` and workflow security rules: YAML syntax, duplicate keys, Dependabot `cooldown` / `groups`, top-level read-only/`{}` `permissions:`, job-scoped write access, full commit-SHA action pins, `persist-credentials: false`, positive job `timeout-minutes`, no untrusted inline `run:` expressions (`github.event`, `github.head_ref`, `inputs`), `pull_request_target` safety, issue form schemas, Markdown links/anchors, symlink/path containment, and SVG XML/`viewBox` validity.
+  - Enforces `[GitHub schema]` and workflow security rules: YAML syntax, duplicate keys, Dependabot `cooldown` / `groups`, top-level read-only/`{}` `permissions:`, job-scoped write access, 40-character SHA action pins, `persist-credentials: false`, positive job `timeout-minutes`, no untrusted inline `run:` expressions (`github.event`, `github.head_ref`, `inputs`), `pull_request_target` safety, issue form schemas, Markdown links/anchors, symlink/path containment, and SVG XML/`viewBox` validity.
   - Enforces `[Template convention]` rules: expected starter workflows (`EXPECTED_WORKFLOWS`), YAML issue forms (`EXPECTED_ISSUE_FORMS`), `blank_issues_enabled: false`, starter skills (`EXPECTED_SKILLS`), `CLAUDE.md` importing `@AGENTS.md`, and Blowhorn's light/dark `<picture>` SVG logo and Slack mark in [`README.md`](../README.md).
 - **`--mode generated` (run via `make validate-generated`, used in CI on generated repos)**:
   - Runs all `[GitHub schema]`, security, YAML, workflow, issue form, skill, Markdown link/anchor, and SVG asset checks, plus `validate_generated_hygiene` (which fails if `.github/ISSUE_TEMPLATE/config.yml` or `.github/workflows/codeql-analysis.yml` still contains stale `blowhorn-ai/repo-template` references).

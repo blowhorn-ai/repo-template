@@ -206,56 +206,37 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
     updated = text
     if project_name:
         escaped_name = html.escape(project_name, quote=False)
-        if re.search(r"<h1>.*?</h1>", updated, flags=re.DOTALL):
-            updated = re.sub(
-                r"<h1>.*?</h1>",
-                lambda _: f"<h1>{escaped_name}</h1>",
-                updated,
-                count=1,
-            )
-        else:
-            updated = re.sub(
-                r"([ \t]*<!-- project-title:start -->)",
-                lambda m: f"  <h1>{escaped_name}</h1>\n\n{m.group(1)}",
-                updated,
-                count=1,
-            )
+        updated = re.sub(
+            r"<h1>.*?</h1>",
+            lambda _: f"<h1>{escaped_name}</h1>",
+            updated,
+            count=1,
+        )
     if description:
         escaped_desc = html.escape(description, quote=False)
-        if "<!-- project-title:start -->" in updated:
-            updated = re.sub(
-                r"(<!-- project-title:start -->\s*\n\s*<p>)(.*?)(</p>)",
-                lambda m: f"{m.group(1)}{escaped_desc}{m.group(3)}",
-                updated,
-                count=1,
-                flags=re.DOTALL,
-            )
-        else:
-            updated = re.sub(
-                r"(<h1>.*?</h1>\s*\n\s*<p>)(.*?)(</p>)",
-                lambda m: f"{m.group(1)}{escaped_desc}{m.group(3)}",
-                updated,
-                count=1,
-                flags=re.DOTALL,
-            )
+        updated = re.sub(
+            r"(<h1>.*?</h1>\s*\n\s*<p>)(.*?)(</p>)",
+            lambda m: f"{m.group(1)}{escaped_desc}{m.group(3)}",
+            updated,
+            count=1,
+            flags=re.DOTALL,
+        )
     if project_name or external_brand:
-        for marker in ("template-cta", "template-showcase", "template-stargazers"):
-            updated = re.sub(
-                rf"[ \t]*<!-- {marker}:start -->.*?<!-- {marker}:end -->[ \t]*\n\n?",
-                "",
-                updated,
-                count=1,
-                flags=re.DOTALL,
-            )
+        updated = re.sub(
+            r"[ \t]*<!-- template-cta:start -->.*?<!-- template-cta:end -->[ \t]*\n\n?",
+            "",
+            updated,
+            count=1,
+            flags=re.DOTALL,
+        )
+        updated = re.sub(
+            r"[ \t]*<!-- template-showcase:start -->.*?<!-- template-showcase:end -->[ \t]*\n\n?",
+            "",
+            updated,
+            count=1,
+            flags=re.DOTALL,
+        )
     if external_brand:
-        for marker in ("template-brand", "template-ecosystem"):
-            updated = re.sub(
-                rf"[ \t]*<!-- {marker}:start -->.*?<!-- {marker}:end -->[ \t]*\n\n?",
-                "",
-                updated,
-                count=1,
-                flags=re.DOTALL,
-            )
         updated = re.sub(
             r'\s*<a href="https://blowhorn\.ai/">\s*<picture>.*?</picture>\s*</a>\s*\n',
             "\n",
@@ -263,22 +244,14 @@ def _transform_readme(text: str, *, project_name: str, description: str, externa
             count=1,
             flags=re.DOTALL,
         )
-        generic_community = (
-            '<div align="center">\n'
-            '  <p><a href="CONTRIBUTING.md">Contributing</a> · <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> · <a href="SECURITY.md">Security</a></p>\n'
-            "</div>\n"
-        )
         updated = re.sub(
-            r"<!-- template-community:start -->.*?<!-- template-community:end -->[ \t]*\n?",
-            generic_community,
+            r'<p>\s*<a href="https://slack\.layer5\.io">.*?</p>[ \t]*\n\n?',
+            "",
             updated,
             count=1,
             flags=re.DOTALL,
         )
-        updated = updated.replace(
-            " Replace the logos in [`.github/readme/images/`](.github/readme/images/) and community links when adapting outside Blowhorn AI.",
-            "",
-        )
+        updated = updated.replace("- [Blowhorn Documentation](https://blowhorn.ai/docs/)\n", "")
     return updated
 
 

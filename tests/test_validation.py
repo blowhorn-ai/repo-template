@@ -384,13 +384,13 @@ class ValidationTests(unittest.TestCase):
         self._assert_fails(validate.validate_markdown_links, "theme-aware <picture> SVG logo")
 
         readme.write_text(
-            re.sub(r'<img[^>]+blowhorn-lockup-horizontal\.svg[^>]*>', "", orig_readme),
+            orig_readme.replace('<img src=".github/readme/images/blowhorn-lockup-horizontal.svg" width="320" alt="Blowhorn AI">', ""),
             encoding="utf-8",
         )
         self._assert_fails(validate.validate_markdown_links, "theme-aware <picture> SVG logo")
 
         readme.write_text(
-            re.sub(r'<img[^>]+slack-mark\.svg[^>]*>', "", orig_readme),
+            orig_readme.replace('<img src=".github/readme/images/slack-mark.svg" width="24" height="24" align="absmiddle" alt="Slack">', ""),
             encoding="utf-8",
         )
         self._assert_fails(validate.validate_markdown_links, "Slack mark SVG")
@@ -792,20 +792,12 @@ fi
 
         readme_text = self._path("README.md").read_text(encoding="utf-8")
         self.assertIn("<h1>Widget Service</h1>", readme_text)
-        self.assertIn("Community</h2>", readme_text)
-        self.assertIn("CONTRIBUTING.md", readme_text)
         self.assertNotIn("blowhorn-lockup-horizontal", readme_text)
-        self.assertNotIn("layer5-logo", readme_text)
-        self.assertNotIn("ecosystem-projects", readme_text)
-        self.assertNotIn("pill-download", readme_text)
-        self.assertNotIn("community.svg", readme_text)
-        self.assertNotIn("layer5.io", readme_text)
-        self.assertNotIn("template-cta", readme_text)
-        self.assertNotIn("template-stargazers", readme_text)
-        self.assertNotIn("blowhorn-ai/repo-template", readme_text)
+        self.assertNotIn("cta-use-template", readme_text)
+        self.assertNotIn("hero-specs", readme_text)
+        self.assertNotIn("template-showcase", readme_text)
         self.assertNotIn("slack.layer5.io", readme_text)
         self.assertNotIn("blowhorn.ai/docs", readme_text)
-        self.assertNotIn("adapting outside Blowhorn AI", readme_text)
 
         makefile_text = self._path("Makefile").read_text(encoding="utf-8")
         self.assertIn("validate:\n\tpython3 scripts/validate.py --mode generated\n", makefile_text)
@@ -1031,9 +1023,7 @@ fi
         ), contextlib.redirect_stdout(buf):
             rc = template_init.main(["--repo-root", str(tty_tmp)])
         self.assertEqual(rc, 0, msg=buf.getvalue())
-        readme_tty = (tty_tmp / "README.md").read_text(encoding="utf-8")
-        self.assertNotIn("<h1>", readme_tty)
-        self.assertIn("Start a new repository with working CI, security checks, issue forms", readme_tty)
+        self.assertIn("<h1>Repository Template</h1>", (tty_tmp / "README.md").read_text(encoding="utf-8"))
         self.assertFalse((tty_tmp / ".github/workflows/slack.yml").exists())
         self.assertIn("https://github.com/acme/tty-app/security/policy", (tty_tmp / ".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8"))
 
