@@ -59,7 +59,8 @@ This appends `Signed-off-by: Your Name <your.email@example.com>`, certifying tha
 
 - Follow the repository instructions in [`AGENTS.md`](AGENTS.md) and matching skills in [`.agents/skills/`](.agents/skills/) (see [`CLAUDE.md`](CLAUDE.md) for Claude Code import).
 - Treat AI-assisted changes with the same rigor as manual edits: review the full diff yourself and run every cited check locally.
-- Disclose material AI assistance and any verification limits in your pull request description.
+- Disclose material AI assistance and any verification limits in your pull request description, in your own words.
+- Never add AI attribution: no AI co-author or sign-off trailers, "generated with" footers, or session links in commits, pull requests, issues, or comments, and no AI identity as commit author. Claude Code sessions enforce this through [`.claude/settings.json`](.claude/settings.json) and [`.claude/hooks/no-ai-attribution.sh`](.claude/hooks/no-ai-attribution.sh).
 - Never paste credentials, tokens, private reports, or confidential logs into prompts, issues, or pull requests.
 
 ## Security and Contact
