@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """scripts/validate.py
 Static validation for YAML configs, GitHub Actions workflows, issue forms,
-agent skills, local Markdown links/anchors, and referenced SVG/image assets.
+agent skills, local Markdown links/anchors, referenced SVG/image assets, and
+Claude Code settings (the no-AI-attribution guard).
 
 Diagnostics separate GitHub/format rules ([GitHub schema], YAML, security,
 broken links) from template-maintenance defaults ([Template convention]).
@@ -9,6 +10,7 @@ broken links) from template-maintenance defaults ([Template convention]).
 
 import argparse
 from html.parser import HTMLParser
+import json
 import math
 import os
 import re
@@ -54,6 +56,9 @@ UNTRUSTED_EXPR_CONTEXT_RE = re.compile(
     re.IGNORECASE,
 )
 TEMPLATE_REPO_SLUG = "blowhorn-ai/repo-template"
+CLAUDE_SETTINGS_REL = ".claude/settings.json"
+NO_AI_ATTRIBUTION_HOOK_REL = ".claude/hooks/no-ai-attribution.sh"
+CLAUDE_PROJECT_HOOK_RE = re.compile(r"\$\{?CLAUDE_PROJECT_DIR\}?/([^\s\"']+)")
 
 
 def log(section: str):
@@ -940,9 +945,80 @@ def validate_markdown_links(repo_root: str = REPO_ROOT, *, template_mode: bool =
     return errors == 0
 
 
+def _project_hook_paths(settings: dict) -> list:
+    """Return (event, script_rel) for every hook command that runs a project-local script."""
+    found = []
+    hooks = settings.get("hooks") or {}
+    if not isinstance(hooks, dict):
+        return found
+    for event, entries in hooks.items():
+        for entry in entries if isinstance(entries, list) else []:
+            for hook in (entry.get("hooks") or []) if isinstance(entry, dict) else []:
+                cmd = hook.get("command") if isinstance(hook, dict) else None
+                if not isinstance(cmd, str):
+                    continue
+                match = CLAUDE_PROJECT_HOOK_RE.search(cmd)
+                if match:
+                    found.append((event, match.group(1)))
+    return found
+
+
+def validate_claude_settings(repo_root: str = REPO_ROOT, *, template_mode: bool = True):
+    """Check the committed Claude Code settings and the no-AI-attribution guard they wire up."""
+    log("6. Validating Claude Code Settings and AI-Attribution Guard")
+    errors = 0
+    settings_path = os.path.join(repo_root, CLAUDE_SETTINGS_REL)
+    if not os.path.isfile(settings_path):
+        if template_mode:
+            print(f"  [FAIL] [Template convention] Missing {CLAUDE_SETTINGS_REL}")
+            return False
+        print(f"  [OK] No {CLAUDE_SETTINGS_REL}; skipping.")
+        return True
+    try:
+        settings = json.loads(_read_text(settings_path, repo_root))
+    except Exception as e:
+        print(f"  [FAIL] Invalid JSON in {CLAUDE_SETTINGS_REL}: {e}")
+        return False
+    if not isinstance(settings, dict):
+        print(f"  [FAIL] {CLAUDE_SETTINGS_REL} must be a JSON object")
+        return False
+
+    hook_refs = _project_hook_paths(settings)
+    for event, script_rel in hook_refs:
+        resolved, rel_disp, err = _resolve_repo_path(repo_root, script_rel, repo_root, require_file=True)
+        if err:
+            print(f"  [FAIL] {CLAUDE_SETTINGS_REL} {event} hook points to {script_rel} ({err}: {rel_disp})")
+            errors += 1
+        elif not os.access(resolved, os.X_OK):
+            print(f"  [FAIL] {CLAUDE_SETTINGS_REL} {event} hook script is not executable: {rel_disp}")
+            errors += 1
+
+    if template_mode:
+        attribution = settings.get("attribution")
+        if not (isinstance(attribution, dict) and attribution.get("commit") == "" and attribution.get("pr") == ""):
+            print(
+                f"  [FAIL] [Template convention] {CLAUDE_SETTINGS_REL} must set "
+                '"attribution": {"commit": "", "pr": ""}'
+            )
+            errors += 1
+        if settings.get("includeCoAuthoredBy") is not False:
+            print(f'  [FAIL] [Template convention] {CLAUDE_SETTINGS_REL} must set "includeCoAuthoredBy": false')
+            errors += 1
+        if ("PreToolUse", NO_AI_ATTRIBUTION_HOOK_REL) not in hook_refs:
+            print(
+                f"  [FAIL] [Template convention] {CLAUDE_SETTINGS_REL} must run "
+                f"{NO_AI_ATTRIBUTION_HOOK_REL} as a PreToolUse hook"
+            )
+            errors += 1
+
+    if errors == 0:
+        print(f"  [OK] {CLAUDE_SETTINGS_REL} is valid and wires {len(hook_refs)} project hook(s).")
+    return errors == 0
+
+
 def validate_generated_hygiene(repo_root: str = REPO_ROOT):
     """Ensure generated repositories replaced template-specific self-references."""
-    log("6. Validating Generated Repository Configuration")
+    log("7. Validating Generated Repository Configuration")
     errors = 0
     config_rel = os.path.join(".github", "ISSUE_TEMPLATE", "config.yml")
     config_resolved, _, err = _resolve_repo_path(repo_root, config_rel, repo_root, require_file=True)
@@ -1002,6 +1078,7 @@ def main(argv=None):
     success &= validate_issue_templates(repo_root, template_mode=template_mode)
     success &= validate_agent_skills(repo_root, template_mode=template_mode)
     success &= validate_markdown_links(repo_root, template_mode=template_mode)
+    success &= validate_claude_settings(repo_root, template_mode=template_mode)
     if not template_mode:
         success &= validate_generated_hygiene(repo_root)
 

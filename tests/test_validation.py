@@ -296,6 +296,81 @@ class ValidationTests(unittest.TestCase):
         self._path("CLAUDE.md").write_text("Separate instructions", encoding="utf-8")
         self._assert_fails(validate.validate_markdown_links, "must import AGENTS.md")
 
+    def test_claude_settings_require_attribution_guard_in_template_mode(self):
+        settings_path = self._path(".claude/settings.json")
+        hook_path = self._path(".claude/hooks/no-ai-attribution.sh")
+        original = json.loads(settings_path.read_text(encoding="utf-8"))
+
+        def write_settings(data):
+            settings_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+        def check(template_mode=True):
+            return self._run_quiet(validate.validate_claude_settings, self.tmp_root, template_mode=template_mode)
+
+        ok, out = check()
+        self.assertTrue(ok, msg=out)
+
+        write_settings({**original, "attribution": {"commit": "x", "pr": ""}})
+        ok, out = check()
+        self.assertFalse(ok)
+        self.assertIn('"attribution": {"commit": "", "pr": ""}', out)
+        ok, _ = check(template_mode=False)
+        self.assertTrue(ok, msg="generated mode must not enforce template attribution defaults")
+
+        write_settings({**original, "includeCoAuthoredBy": True})
+        self.assertIn('"includeCoAuthoredBy": false', check()[1])
+
+        write_settings({**original, "hooks": {}})
+        self.assertIn("as a PreToolUse hook", check()[1])
+
+        write_settings(original)
+        hook_path.chmod(0o644)
+        for mode in (True, False):
+            ok, out = check(template_mode=mode)
+            self.assertFalse(ok)
+            self.assertIn("hook script is not executable", out)
+
+        hook_path.unlink()
+        self.assertIn("missing target", check(template_mode=False)[1])
+
+        settings_path.write_text("{not json", encoding="utf-8")
+        self.assertIn("Invalid JSON", check(template_mode=False)[1])
+
+        settings_path.unlink()
+        self.assertIn("Missing .claude/settings.json", check()[1])
+        ok, _ = check(template_mode=False)
+        self.assertTrue(ok, msg="generated repositories may drop Claude Code settings")
+
+    @unittest.skipIf(shutil.which("jq") is None, "jq is required by the no-AI-attribution hook")
+    def test_no_ai_attribution_hook_blocks_trailers_and_allows_clean_commits(self):
+        hook = os.path.join(REPO_ROOT, ".claude", "hooks", "no-ai-attribution.sh")
+        vendor = "Cl" + "aude"
+        trailer = f"Co-Authored-By: {vendor} <noreply@" + "anthrop" + "ic.com>"
+
+        def run_hook(tool_name, tool_input):
+            payload = json.dumps({"tool_name": tool_name, "tool_input": tool_input, "cwd": self.tmp_root})
+            res = subprocess.run(
+                [hook], input=payload, capture_output=True, text=True,
+                env={**os.environ, "CLAUDE_PROJECT_DIR": self.tmp_root},
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            return res.stdout.strip()
+
+        def assert_denied(tool_name, tool_input):
+            out = run_hook(tool_name, tool_input)
+            self.assertTrue(out, msg=f"{tool_name} was not blocked")
+            self.assertEqual(json.loads(out)["hookSpecificOutput"]["permissionDecision"], "deny")
+
+        assert_denied("Bash", {"command": f'git commit -m x -m "{trailer}"'})
+        assert_denied("mcp__github__create_pull_request", {"title": "x", "body": trailer})
+        assert_denied("Write", {"file_path": "notes.md", "content": f"Generated with [{vendor} Code]"})
+        msg_file = self._path("commit-msg.txt")
+        msg_file.write_text(f"fix: x\n\n{trailer}\n", encoding="utf-8")
+        assert_denied("Bash", {"command": "git commit -F commit-msg.txt"})
+
+        self.assertEqual(run_hook("Bash", {"command": 'git commit -m "fix: x"'}), "")
+        self.assertEqual(run_hook("Write", {"file_path": "app.py", "content": "import anthropic\n"}), "")
+
     def test_path_containment_and_symlink_boundaries(self):
         outside_md = Path(self._tmp.name, "outside_secret.md")
         outside_md.write_text("# External Secret\n", encoding="utf-8")
