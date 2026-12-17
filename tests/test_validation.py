@@ -363,13 +363,19 @@ class ValidationTests(unittest.TestCase):
 
         assert_denied("Bash", {"command": f'git commit -m x -m "{trailer}"'})
         assert_denied("mcp__github__create_pull_request", {"title": "x", "body": trailer})
-        assert_denied("Write", {"file_path": "notes.md", "content": f"Generated with [{vendor} Code]"})
+        assert_denied("Bash", {"command": f'gh pr create --title x --body "Generated with [{vendor} Code]"'})
+        assert_denied("mcp__github__push_files", {"message": trailer, "files": []})
         msg_file = self._path("commit-msg.txt")
         msg_file.write_text(f"fix: x\n\n{trailer}\n", encoding="utf-8")
         assert_denied("Bash", {"command": "git commit -F commit-msg.txt"})
 
         self.assertEqual(run_hook("Bash", {"command": 'git commit -m "fix: x"'}), "")
-        self.assertEqual(run_hook("Write", {"file_path": "app.py", "content": "import anthropic\n"}), "")
+        # Only git and GitHub text is policed: files and plain vendor links are not.
+        link = f"https://{vendor.lower()}.com/pricing"
+        self.assertEqual(run_hook("Bash", {"command": f'gh pr create --title x --body "See {link}"'}), "")
+        self.assertEqual(run_hook("Write", {"file_path": "notes.md", "content": f"{trailer}\n{link}\n"}), "")
+        pushed = {"message": "docs: x", "files": [{"path": "notes.md", "content": trailer}]}
+        self.assertEqual(run_hook("mcp__github__push_files", pushed), "")
 
     def test_path_containment_and_symlink_boundaries(self):
         outside_md = Path(self._tmp.name, "outside_secret.md")
