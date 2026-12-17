@@ -15,7 +15,7 @@ Canonical instructions for AI coding agents working in `blowhorn-ai/repo-templat
 | [`README.md`](README.md) | Hero overview, quickstart, developer journey, and documentation index |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Contributor workflow, DCO sign-off, private vulnerability reporting, and community standards |
 | [`CLAUDE.md`](CLAUDE.md) | Compatibility import (`@AGENTS.md`) for Claude Code without duplicating guidance |
-| [`.claude/settings.json`](.claude/settings.json), [`.claude/hooks/no-ai-attribution.sh`](.claude/hooks/no-ai-attribution.sh) | Shared Claude Code project settings and the PreToolUse hook that blocks AI attribution |
+| [`.claude/settings.json`](.claude/settings.json), [`.claude/hooks/no-ai-attribution.sh`](.claude/hooks/no-ai-attribution.sh) | Shared Claude Code project settings and the PreToolUse hook that blocks AI attribution in commits, pull requests, issues, and comments |
 | [`Makefile`](Makefile), [`requirements-dev.txt`](requirements-dev.txt) | Local verification entrypoint (`make check`, `make validate-generated`) and pinned YAML parser |
 | [`.github/`](.github/) | Workflows, Dependabot, YAML issue forms, PR template, labeler, release-drafter, README SVGs |
 | [`docs/getting-started.md`](docs/getting-started.md) | New-repository setup checklist, initializer usage, file disposition, and branch hardening |
@@ -74,7 +74,7 @@ git diff --cached --check                       # check staged whitespace
 - Preserve least-privilege GitHub Actions top-level read-only/`{}` `permissions:`, job-level write scoping, SHA-pinned actions, `persist-credentials: false`, and safe handling of untrusted inputs.
 - Do not run destructive Git commands (`reset --hard`, `push --force`, `clean -f`), bypass branch protections or review gates, modify repository settings, or publish packages without explicit authorization.
 - Never fabricate or apply DCO `Signed-off-by` lines on someone else's behalf ([CONTRIBUTING.md](CONTRIBUTING.md)).
-- Never add AI attribution to commits, pull requests, issues, or comments: no `Co-Authored-By` trailers or `Signed-off-by` lines naming an AI tool or vendor, no "generated with" footers, robot-emoji lines, or session links, and no AI tool or vendor identity as commit author or committer. This is enforced for Claude Code sessions, local and cloud, by [`.claude/hooks/no-ai-attribution.sh`](.claude/hooks/no-ai-attribution.sh) and the `attribution` keys in [`.claude/settings.json`](.claude/settings.json).
+- Never add AI attribution to commits, pull requests, issues, or comments: no `Co-Authored-By` trailers or `Signed-off-by` lines naming an AI tool or vendor, no "generated with" footers, robot-emoji lines, or session links, and no AI tool or vendor identity as commit author or committer. This is enforced for Claude Code sessions, local and cloud, by [`.claude/hooks/no-ai-attribution.sh`](.claude/hooks/no-ai-attribution.sh) and the `attribution` keys in [`.claude/settings.json`](.claude/settings.json). The hook checks only that text: files may mention or link to any vendor.
 
 ## Completion Expectations
 
