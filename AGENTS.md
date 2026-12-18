@@ -40,10 +40,10 @@ Canonical instructions for AI coding agents working in `blowhorn-ai/repo-templat
 | Task | Skill | Scope Covered |
 | --- | --- | --- |
 | Explore structure, trace ownership, or plan selective upgrades | [`repo-navigation`](.agents/skills/repo-navigation/SKILL.md) | Root configs, `.github/`, `docs/`, `scripts/`, downstream overrides |
-| Author or audit Markdown docs, links, anchors, or README branding | [`documentation`](.agents/skills/documentation/SKILL.md) | `README.md`, `CONTRIBUTING.md`, `docs/`, `.github/readme/images/` |
+| Implement functional changes or author/audit documentation | [`documentation`](.agents/skills/documentation/SKILL.md) | Contributor-facing and user-facing docs, `README.md`, `CONTRIBUTING.md`, `docs/`, links, visual assets |
 | Create, edit, or audit GitHub Actions workflows or Dependabot | [`github-workflows`](.agents/skills/github-workflows/SKILL.md) | `.github/workflows/`, `.github/dependabot.yml`, `docs/workflow-policy.md` |
 | Select, write, or run isolated unit/integration tests | [`testing`](.agents/skills/testing/SKILL.md) | `Makefile`, `scripts/validate.py`, `scripts/init.py`, `tests/`, temp fixtures |
-| Review staged/unstaged diffs or prepare a pull request | [`code-review`](.agents/skills/code-review/SKILL.md) | Correctness, security, test coverage, docs sync, DCO rules |
+| Review staged/unstaged diffs or prepare a pull request | [`code-review`](.agents/skills/code-review/SKILL.md) | Correctness, security, test coverage, contributor and user docs, DCO rules |
 
 ## Development and Verification
 
@@ -64,7 +64,7 @@ git diff --cached --check                       # check staged whitespace
 ## Change Discipline
 
 - Keep edits strictly scoped to the task; avoid unrelated refactoring or extra dependencies.
-- Update affected tests and documentation in the same change.
+- Update affected tests in the same change. For functional changes, consult [`documentation`](.agents/skills/documentation/SKILL.md) even when only source code is requested, and update both contributor-facing and user-facing documentation per [Documentation requirements](CONTRIBUTING.md#documentation-requirements) (PRs limited entirely to website, documentation, or CI changes are exempt; mixed PRs require both).
 - Preserve backwards compatibility for template adopters and workflows where practical.
 - Never hand-edit generated files when a documented source and generator script exist; update the source and run the generator.
 
@@ -80,4 +80,4 @@ git diff --cached --check                       # check staged whitespace
 
 - Summarize meaningful changes and affected files accurately.
 - Report exact verification commands run and their observed outputs; list skipped checks (for example, missing `actionlint` or hosted-only GitHub Actions runs) and any limitations.
-- Require human review before merging.
+- Verify changes with [`code-review`](.agents/skills/code-review/SKILL.md) (including contributor-facing and user-facing docs on functional changes) and require human review before merging.

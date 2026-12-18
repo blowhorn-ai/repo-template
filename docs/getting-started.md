@@ -71,7 +71,7 @@ Even after running `scripts/init.py`, check and tailor these project-specific it
 2. **Update project docs and AI instructions**:
    - Expand [`README.md`](../README.md) with your project architecture, installation, and usage documentation.
    - Update [`AGENTS.md`](../AGENTS.md) with your repository map and real lint, test, and build commands (keep [`CLAUDE.md`](../CLAUDE.md) as `@AGENTS.md` if you use Claude Code).
-   - Review [`SECURITY.md`](../SECURITY.md), [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md), and [`CONTRIBUTING.md`](../CONTRIBUTING.md) contacts.
+   - Review [`SECURITY.md`](../SECURITY.md), [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md), and [`CONTRIBUTING.md`](../CONTRIBUTING.md) contacts, and update [Documentation requirements](../CONTRIBUTING.md#documentation-requirements) if your contributor or user docs live in another directory or repository.
 3. **Configure language CI and default branch triggers**:
    - Update [`Makefile`](../Makefile) and [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) with your project's build, lint, and test steps.
    - If your default branch is neither `main` nor `master` and you customized workflows manually instead of running `scripts/init.py`, add your default branch to `on.push.branches` in [`ci.yml`](../.github/workflows/ci.yml), [`template-validation.yml`](../.github/workflows/template-validation.yml) (while retained), [`codeql-analysis.yml`](../.github/workflows/codeql-analysis.yml), and [`release-drafter.yml`](../.github/workflows/release-drafter.yml).

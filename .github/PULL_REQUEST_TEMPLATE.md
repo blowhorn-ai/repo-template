@@ -18,10 +18,23 @@
 
 <!-- Summarize any workflow permission, variable, secret, or setup changes; remove this section otherwise. -->
 
+## Documentation
+
+<!-- See "Documentation requirements" in CONTRIBUTING.md. -->
+
+Functional changes require both updates.
+
+- [ ] Updated contributor-facing documentation.
+- [ ] Updated user-facing documentation.
+
+PRs limited entirely to website, documentation, or CI changes are exempt.
+
+<!-- Link related documentation PRs or commits here when maintained in another repository. -->
+
 ## Review Checklist
 
 <!-- If AI assistance was used materially, note verification steps and limits above per CONTRIBUTING.md. -->
 
 - [ ] I reviewed the diff for unrelated changes and sensitive data.
-- [ ] I updated relevant tests and documentation.
+- [ ] I updated relevant tests.
 - [ ] I signed off commits with `git commit -s` (DCO).
