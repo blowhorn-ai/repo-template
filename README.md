@@ -73,10 +73,10 @@ make check
 <summary>See what each of the 5 workflows checks</summary>
 
 1. **[`repo-navigation`](.agents/skills/repo-navigation/SKILL.md)**: Looks up real build and test commands in `Makefile` before editing, and preserves custom labels, `CODEOWNERS`, and CI steps during upgrades.
-2. **[`documentation`](.agents/skills/documentation/SKILL.md)**: Keeps instructions in one place instead of duplicating tables, catches broken relative links and anchors, and checks light/dark images.
+2. **[`documentation`](.agents/skills/documentation/SKILL.md)**: Updates contributor-facing and user-facing docs for functional changes, keeps canonical guides in one place, catches broken links and anchors, and checks light/dark images.
 3. **[`github-workflows`](.agents/skills/github-workflows/SKILL.md)**: Checks triggers, fork pull request safety, job permissions, pinned commit SHAs, and untrusted inputs before workflow edits land.
 4. **[`testing`](.agents/skills/testing/SKILL.md)**: Reproduces bugs first, runs isolated checks in temporary folders without calling live APIs or touching your working tree, and avoids duplicate runs.
-5. **[`code-review`](.agents/skills/code-review/SKILL.md)**: Reviews diffs from highest risk down across regressions, security, missing tests, stale docs, and DCO commit sign-off.
+5. **[`code-review`](.agents/skills/code-review/SKILL.md)**: Reviews diffs from highest risk down across regressions, security, missing tests, contributor and user docs, and DCO commit sign-off.
 
 </details>
 

@@ -48,10 +48,23 @@ git commit -s -m "feat(docs): clarify contributor workflow"
 
 This appends `Signed-off-by: Your Name <your.email@example.com>`, certifying that you wrote or have the right to submit the contribution under the repository license. Never sign off on someone else's behalf.
 
+## Documentation requirements
+
+Every pull request that introduces a functional change must update both contributor-facing and user-facing documentation so each accurately reflects the change:
+
+- **Contributor-facing (internal) documentation:** Implementation details, architecture, configuration, maintenance, or development implications.
+- **User-facing (external) documentation:** Behavior, usage, configuration, examples, or migration notes.
+
+For example, adding a CLI flag requires contributor-facing notes on how it works or is configured and user-facing documentation showing how to use it. Unrelated `README.md` edits or updating docs for only one group do not satisfy this requirement.
+
+Pull requests limited entirely to website, documentation, or CI changes (including combinations of those three with no functional change) are exempt. Mixed pull requests that include any functional change must update both.
+
+When documentation lives in another repository, link the corresponding documentation PR or commit in the pull request. A tracking issue alone does not substitute for an actual documentation update.
+
 ## Pull Requests and Review
 
 1. Push your feature branch to your fork (`origin`), never directly to `upstream`.
-2. Open a pull request against the upstream default branch and complete all sections of the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
+2. Open a pull request against the upstream default branch, satisfy [Documentation requirements](#documentation-requirements), and complete all sections of the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 3. Include the exact commands you ran, the results you observed, and any checks you could not run (such as hosted-only GitHub Actions behavior).
 4. Respond to review feedback with focused, signed-off commits and re-run `make check` after updates.
 
